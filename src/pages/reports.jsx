@@ -832,27 +832,62 @@ export function ReportPlayer({ kind, month }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tap right/left to move, hold to pause (like Instagram stories).
-  const press = useRef({ at: 0, hold: null });
+  // Tap right/left to move, hold to pause, swipe down to close (like Instagram stories).
+  const press = useRef({ at: 0, hold: null, x: 0, y: 0, dy: 0, drag: false, lastY: 0, lastT: 0, vy: 0 });
+  const CLOSE_AT = 110;
+  const dragTo = (screen, dy) => {
+    screen.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 2200, 0.15)})`;
+    screen.style.borderRadius = `${Math.min(28, dy / 4)}px`;
+    rootRef.current.style.backgroundColor = `rgba(13,15,11,${Math.max(0, 1 - dy / 500)})`;
+  };
+  const settle = (screen) => {
+    screen.animate([{ transform: screen.style.transform }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.2,1)' });
+    screen.style.transform = ''; screen.style.borderRadius = ''; rootRef.current.style.backgroundColor = '';
+  };
   const onDown = (e) => {
     if (e.target.closest('button')) return;
-    press.current.at = performance.now();
-    press.current.hold = setTimeout(() => setPaused(true), 220);
+    const p = press.current;
+    Object.assign(p, { at: performance.now(), x: e.clientX, y: e.clientY, dy: 0, drag: false, lastY: e.clientY, lastT: performance.now(), vy: 0 });
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    p.hold = setTimeout(() => setPaused(true), 220);
+  };
+  const onMove = (e) => {
+    const p = press.current;
+    if (!p.at) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y, now = performance.now();
+    p.vy = (e.clientY - p.lastY) / Math.max(1, now - p.lastT); p.lastY = e.clientY; p.lastT = now;
+    if (!p.drag && dy > 10 && dy > Math.abs(dx)) { p.drag = true; clearTimeout(p.hold); if (!st.current.paused) setPaused(true); }
+    if (p.drag) { p.dy = Math.max(0, dy); dragTo(e.currentTarget, p.dy); }
   };
   const onUp = (e) => {
-    clearTimeout(press.current.hold);
-    if (e.target.closest('button') || !press.current.at) return;
-    const held = performance.now() - press.current.at; press.current.at = 0;
+    const p = press.current;
+    clearTimeout(p.hold);
+    if (p.drag) {
+      const screen = e.currentTarget; p.at = 0; p.drag = false;
+      if (p.dy > CLOSE_AT || (p.dy > 40 && p.vy > 0.6)) {
+        screen.animate([{ transform: screen.style.transform, opacity: 1 }, { transform: 'translateY(100%) scale(.85)', opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' })
+          .finished.then(close, close);
+      } else { settle(screen); setPaused(false); }
+      return;
+    }
+    if (e.target.closest('button') || !p.at) return;
+    const held = performance.now() - p.at; p.at = 0;
     if (st.current.paused) { setPaused(false); if (held > 220) return; }
     const r = e.currentTarget.getBoundingClientRect();
     if (e.clientX - r.left < r.width / 3) go(st.current.idx - 1, false); else go(st.current.idx + 1, true);
+  };
+  const onCancel = (e) => {
+    const p = press.current;
+    clearTimeout(p.hold);
+    if (p.drag) { settle(e.currentTarget); setPaused(false); }
+    p.at = 0; p.drag = false;
   };
 
   const title = kind === 'all' ? 'FRIZO · DESDE EL DÍA 1' : `FRIZO · ${monthName(month).toUpperCase()}`;
   const card = deck[Math.min(idx, deck.length - 1)];
   return (
     <div ref={rootRef} className="rp" data-no-pull>
-      <div className="rp-screen" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => clearTimeout(press.current.hold)} onContextMenu={e => e.preventDefault()}>
+      <div className="rp-screen" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} onContextMenu={e => e.preventDefault()}>
         <Fx.Provider value={{ burst }}>
           <div key={`${card.id}-${run}`} style={{ display: 'contents' }}>{card.el}</div>
         </Fx.Provider>
