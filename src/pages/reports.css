@@ -27,7 +27,7 @@
   animation: rp-grain .6s steps(5) infinite; }
 
 /* ── shared card bits ── */
-.rp-card { position: absolute; inset: 0; padding: calc(env(safe-area-inset-top) + 72px) 26px calc(env(safe-area-inset-bottom) + 30px); display: flex; flex-direction: column; overflow: hidden; }
+.rp-card { container-type: inline-size; position: absolute; inset: 0; padding: calc(env(safe-area-inset-top) + 72px) 26px calc(env(safe-area-inset-bottom) + 30px); display: flex; flex-direction: column; overflow: hidden; }
 .rp .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .rp .bc { font-family: var(--rp-bc); font-weight: 800; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
 .rp .bowl { font-family: var(--rp-bowl); font-weight: 400; line-height: .9; }
@@ -108,12 +108,15 @@
 
 /* ── month: point of sale, sliced orange ── */
 .rp .c-orange { background: #efeadf; color: #123d1f; align-items: center; }
-.rp .orb { position: relative; width: 340px; height: 340px; margin: 14px 0 30px; flex-shrink: 0; }
+/* The orange is laid out at 340px and scaled (in JS) to fill the space it gets. */
+.rp .c-orange .orbwrap { position: relative; flex: 1; width: 100%; min-height: 0; }
+.rp .c-orange .scaler { position: absolute; left: 50%; top: 50%; width: 340px; height: 392px; margin: -196px 0 0 -170px; }
+.rp .orb { position: absolute; left: 0; top: 16px; width: 340px; height: 340px; }
 .rp .orb .sl { position: absolute; inset: 0; transition: transform .9s cubic-bezier(.2,.9,.2,1); filter: drop-shadow(0 10px 14px rgba(80,40,0,.18)); }
 .rp .orb .sl img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rp .band { position: absolute; display: flex; align-items: center; justify-content: center; background: #f37f1f; color: #123d1f; font-family: var(--rp-bowl); font-size: 20px; white-space: nowrap; z-index: 3; box-shadow: 0 6px 12px rgba(80,40,0,.18); opacity: 0; padding: 0 8px; }
-.rp .c-orange .below { text-align: center; font-size: 30px; }
-.rp .c-orange .below small { display: block; font-family: 'Plus Jakarta Sans Variable', sans-serif; text-transform: none; font-weight: 700; font-size: 14px; margin-top: 8px; letter-spacing: 0; }
+.rp .c-orange .below { text-align: center; font-size: min(46px, 11cqw); margin-bottom: 8px; }
+.rp .c-orange .below small { display: block; font-family: 'Plus Jakarta Sans Variable', sans-serif; text-transform: none; font-weight: 700; font-size: 18px; margin-top: 10px; letter-spacing: 0; }
 
 /* ── month: money on green bubbles ── */
 .rp .c-green { background: #5c8f12; color: var(--rp-cream); }
@@ -136,13 +139,13 @@
 
 /* ── month: summary ── */
 .rp .c-msum { background: #004a33; color: #ffaee0; }
-.rp .c-msum .head { font-size: 68px; }
+.rp .c-msum .head { font-size: min(90px, 20cqw); }
 .rp .c-msum .head span { display: block; opacity: 0; }
-.rp .c-msum .facts { display: flex; gap: 18px; margin-top: 20px; }
-.rp .c-msum .facts b { display: block; font-family: var(--rp-bc); font-weight: 800; font-size: 34px; line-height: 1; }
-.rp .c-msum .facts small { font-size: 12px; font-weight: 700; opacity: .8; }
-.rp .fan { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); width: 330px; margin-left: -165px; height: 220px; }
-.rp .fan > * { position: absolute; bottom: 0; width: 136px; opacity: 0; }
+.rp .c-msum .facts { display: flex; gap: 8cqw; margin-top: 26px; }
+.rp .c-msum .facts b { display: block; font-family: var(--rp-bc); font-weight: 800; font-size: min(56px, 12.5cqw); line-height: 1; }
+.rp .c-msum .facts small { font-size: 15px; font-weight: 700; opacity: .85; }
+.rp .fan { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 100px); height: 70cqw; }
+.rp .fan > * { position: absolute; bottom: 0; width: 46cqw; opacity: 0; }
 
 /* ── month: empty ── */
 .rp .c-empty { background: #fdeede; color: #ec4f8f; justify-content: center; text-align: center; }

@@ -239,8 +239,13 @@ const sliceT = (s) => `translate(${s.dx}px, ${s.dy}px) rotate(${s.r}deg)`;
 function PlaceOrange({ place }) {
   const texts = [`${place.name.toUpperCase()} COMPRÓ`, `${place.bags} BOLSAS`];
   const ref = useFx((root, later) => {
+    // Grow the 340px orange to fill its space; the bands may run a little past the edges.
+    const wrap = $(root, '.orbwrap');
+    const s = Math.min(wrap.clientWidth / 264, wrap.clientHeight / 392, 1.6);
+    $(root, '.scaler').style.transform = `scale(${Math.max(0.8, s)})`;
     const sl = $$(root, '.orb .sl'), bands = $$(root, '.band');
-    bands.forEach(b => { const span = b.firstChild; if (span.getBoundingClientRect().width > 246) b.style.fontSize = `${Math.max(12, Math.floor(20 * 246 / span.getBoundingClientRect().width))}px`; });
+    // offsetWidth ignores the scale above, so this compares in the band's own 340px space.
+    bands.forEach(b => { const w = b.firstChild.offsetWidth; if (w > 246) b.style.fontSize = `${Math.max(12, Math.floor((20 * 246) / w))}px`; });
     $(root, '.orb').animate([{ transform: 'scale(.4) rotate(-30deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'both' });
     later(() => sl.forEach((el, i) => { el.style.transform = sliceT(SLICES[i]); }), 900);
     let k = 0;
@@ -258,7 +263,7 @@ function PlaceOrange({ place }) {
   return (
     <section ref={ref} className="rp-card c-orange">
       <div className="eyebrow in" style={{ opacity: 0.7, alignSelf: 'flex-start' }}>Punto de venta del mes</div>
-      <div className="orb">
+      <div className="orbwrap"><div className="scaler"><div className="orb">
         {SLICES.map(s => (
           <div key={s.a} className="sl" style={{ clipPath: `inset(${s.a}px 0 ${OW - s.b}px 0)`, transformOrigin: `50% ${(s.a + s.b) / 2}px` }}>
             <img src={`${A}/orange.png`} alt="" />
@@ -267,7 +272,7 @@ function PlaceOrange({ place }) {
         {SLICES.filter(s => s.text != null).map(s => (
           <div key={s.a} className="band" style={{ top: s.a, height: s.b - s.a, left: 44, width: 262 }}><span>{texts[s.text]}</span></div>
         ))}
-      </div>
+      </div></div></div>
       <div className="below bc in" style={{ animationDelay: '2.4s' }}>
         {whole(place.paid)} cobrados
         <small>{place.owed > 0 ? `${whole(place.owed)} por cobrar` : 'Todo cobrado ✓'}</small>
@@ -346,7 +351,7 @@ function MonthSummary({ bags, profit, badges, fan, onRestart, onClose }) {
     $$(root, '.head span').forEach((s, i) => later(() => { s.style.animation = 'rp-slam .45s cubic-bezier(.2,1.4,.4,1) both'; }, 150 + i * 330));
     $$(root, '.fan > *').forEach((im, i) => later(() => { im.style.animation = 'rp-fanIn .7s cubic-bezier(.2,1.2,.4,1) both'; }, 1300 + i * 160));
   });
-  const spots = [{ left: 0, transform: 'rotate(-16deg)' }, { left: 190, transform: 'rotate(16deg)' }, { left: 97, bottom: 20 }];
+  const spots = [{ left: '3%', transform: 'rotate(-16deg)' }, { right: '3%', transform: 'rotate(16deg)' }, { left: '27%', bottom: '4cqw' }];
   return (
     <section ref={ref} className="rp-card c-msum">
       <div className="head bowl"><span>¡QUÉ</span><span>MES,</span><span>SOCIOS!</span></div>
