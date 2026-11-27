@@ -52,7 +52,9 @@
 .rp .odo .col { display: inline-block; height: 1em; overflow: hidden; }
 .rp .odo .strip { display: flex; flex-direction: column; }
 .rp .odo .strip span { height: 1em; display: block; text-align: center; }
-.rp .bagimg { display: block; filter: drop-shadow(0 18px 26px rgba(0,0,0,.35)); pointer-events: none; }
+/* Product photos are wide with lots of empty space around the bag; a 5:7 box
+   with object-fit: cover crops them down to just the bag. */
+.rp .bagimg, .rp-cover .bagimg { display: block; aspect-ratio: 5 / 7; object-fit: cover; filter: drop-shadow(0 18px 26px rgba(0,0,0,.35)); pointer-events: none; }
 
 /* scrolling rows of words */
 .mq { white-space: nowrap; line-height: .9; }
@@ -254,15 +256,15 @@
 .rp .sfacts strong { display: block; font-family: var(--rp-bc); font-weight: 800; font-size: 24px; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── picker covers ── */
-.rp-cover { position: relative; display: block; width: 100%; height: 260px; border-radius: 28px; overflow: hidden; text-align: left; transition: transform .2s; }
+.rp-cover { position: relative; display: block; width: 100%; height: 300px; border-radius: 28px; overflow: hidden; text-align: left; transition: transform .2s; }
 .rp-cover:active { transform: scale(.98); }
-.rp-cover.month { background: #003d24; color: var(--rp-neon); }
-.rp-cover .echo-mini { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; font-family: var(--rp-bc); font-weight: 800; text-transform: uppercase; }
-.rp-cover .lbl { position: absolute; left: 0; bottom: 0; right: 0; z-index: 3; padding: 34px 18px 16px; color: var(--rp-cream); background: linear-gradient(180deg, rgba(0,40,22,0), rgba(0,40,22,.92) 55%); }
+.rp-cover.month { background: #003d24; color: var(--rp-neon); display: flex; flex-direction: column; }
+.rp-cover .echo-mini { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; font-family: var(--rp-bc); font-weight: 800; text-transform: uppercase; }
+.rp-cover .lbl { padding: 6px 18px 16px; color: var(--rp-cream); }
 .rp-cover .lbl small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .rp-cover .lbl b { font-family: var(--rp-bowl); font-weight: 400; font-size: 26px; line-height: 1; }
 .rp-cover .new { display: inline-block; background: var(--rp-pink); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 10px; margin-left: 8px; vertical-align: middle; letter-spacing: .04em; }
-.rp-switch { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 4; }
+.rp-switch { padding: 14px 14px 6px; display: flex; justify-content: space-between; align-items: center; }
 .rp-switch button { width: 36px; height: 36px; border-radius: 50%; background: #003d24; color: var(--rp-cream); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(243,234,210,.25); }
 .rp-switch button:disabled { opacity: .35; }
 .rp-switch span { font-weight: 800; font-size: 13px; background: #003d24; color: var(--rp-cream); padding: 7px 13px; border-radius: 20px; box-shadow: 0 0 0 2px rgba(243,234,210,.25); }
@@ -271,7 +273,7 @@
 .rp-cover.all .bigt { position: absolute; left: 18px; top: 18px; font-family: var(--rp-bric); font-weight: 800; font-size: 44px; line-height: .88; letter-spacing: -.04em; z-index: 2; }
 .rp-cover.all .bigt i { font-weight: 200; font-style: italic; }
 .rp-cover.all .since { display: block; width: max-content; margin-top: 12px; background: var(--rp-ink); color: var(--rp-cream); font: 800 11px/1 'Plus Jakarta Sans Variable', sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: 8px 11px; border-radius: 20px; }
-.rp-cover.all .bags3 { position: absolute; right: -14px; bottom: -74px; width: 220px; height: 200px; }
+.rp-cover.all .bags3 { position: absolute; right: -14px; bottom: -48px; width: 220px; height: 200px; }
 .rp-cover.all .bags3 > * { position: absolute; width: 110px; bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) {

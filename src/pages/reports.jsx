@@ -870,7 +870,7 @@ export function ReportsPage() {
   const isNew = key === shiftMonth(current, -1) && !localStorage.getItem(seenKey(key));
   const first = useMemo(() => allOrders.filter(o => o.status !== 'cancelado').reduce((m, o) => (!m || o.date < m ? o.date : m), null), [allOrders]);
   const M = name.toUpperCase();
-  const names = partners.map(p => p.name).filter(Boolean);
+  const names = partners.map(p => (p.name || '').trim().split(' ')[0]).filter(Boolean);
 
   return (
     <Screen title="Reportes" eyebrow={names.length ? `Solo para ${names.join(' y ')} 👀` : 'Solo para los socios 👀'}
@@ -878,17 +878,15 @@ export function ReportsPage() {
       <div className="space-y-3">
         <div role="button" tabIndex={0} className="rp-cover month cursor-pointer" onClick={() => navigate(`reports/month/${key}`)}
           onKeyDown={e => e.key === 'Enter' && navigate(`reports/month/${key}`)}>
-          <div className="echo-mini">
-            <Marquee text={M} size={110} opacity={0.35} speed={22} />
-            <Marquee text={M} size={80} opacity={0.65} rev speed={22} />
-            <div style={{ fontSize: 150, lineHeight: 0.86, textAlign: 'center' }}>{M.slice(0, 3)}</div>
-            <Marquee text={M} size={80} opacity={0.65} speed={22} />
-            <Marquee text={M} size={110} opacity={0.35} rev speed={22} />
-          </div>
           <div className="rp-switch" onClick={e => e.stopPropagation()}>
             <button type="button" aria-label="Mes anterior" disabled={i >= months.length - 1} onClick={() => setI(i + 1)}><ChevronLeft className="size-5" /></button>
             <span>{name}{key === current ? ' · hasta hoy' : ''}</span>
             <button type="button" aria-label="Mes siguiente" disabled={i === 0} onClick={() => setI(i - 1)}><ChevronRight className="size-5" /></button>
+          </div>
+          <div className="echo-mini">
+            <Marquee text={M} size={46} opacity={0.45} rev speed={18} />
+            <div style={{ fontSize: 92, lineHeight: 0.86, textAlign: 'center' }}>{M.slice(0, 3)}</div>
+            <Marquee text={M} size={46} opacity={0.45} speed={18} />
           </div>
           <div className="lbl"><small>Reporte del mes</small><b>{name}</b>{isNew && <span className="new">NUEVO</span>}</div>
         </div>

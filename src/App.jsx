@@ -31,8 +31,8 @@ function Screens({ route }) {
       return <OrdersPage />;
     case 'costs': return <CostsPage sub={sub} />;
     case 'reports':
-      if (sub === 'all') return <ReportPlayer kind="all" />;
-      if (sub === 'month' && id) return <ReportPlayer kind="month" month={id} />;
+      if (sub === 'all') return <ReportPlayer key="all" kind="all" />;
+      if (sub === 'month' && id) return <ReportPlayer key={id} kind="month" month={id} />;
       return <ReportsPage />;
     case 'products':
       if (sub === 'locations' && id) return <LocationPage id={id} />;
