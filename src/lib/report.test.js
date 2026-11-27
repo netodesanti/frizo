@@ -127,6 +127,7 @@ test('placeReport: one freezer\'s sales, money, restocks and months', () => {
   assert.equal(r.bags, 11);
   assert.equal(r.paid, 5000);
   assert.equal(r.owed, 6000);
+  assert.equal(r.sold, 11000);
   assert.equal(r.topFlavor.id, 'antioxidante');
   assert.deepEqual(r.months.map(m => [m.key, m.bags]), [['2026-09', 4], ['2026-10', 0], ['2026-11', 7]]);
   assert.equal(r.bestMonth.key, '2026-11');

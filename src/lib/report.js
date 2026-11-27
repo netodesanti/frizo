@@ -205,7 +205,7 @@ export function placeReport({ orders, movements = [], locations = [] }, id, now 
   const weeks = first ? Math.max(1, (now - new Date(first)) / (7 * DAY)) : 1;
   return {
     name: loc?.name || sales[0]?.customer || 'Punto de venta', first,
-    bags: s.bags, sales: s.count, paid: s.paid, owed: s.pending,
+    bags: s.bags, sales: s.count, paid: s.paid, owed: s.pending, sold: s.paid + s.pending,
     topFlavor: top, months, bestMonth,
     restocks: restocks.length, placed: sumBy(restocks, m => sumQty(m.quantities)), stock: sumQty(loc?.stock),
     perWeek: Math.round((s.bags / weeks) * 10) / 10,

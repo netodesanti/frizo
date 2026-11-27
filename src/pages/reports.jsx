@@ -16,7 +16,7 @@ import { myPartnerId } from '@/lib/data';
 import { money } from '@/lib/format';
 import { navigate, goBack } from '@/lib/nav';
 import { Screen } from '@/components/kit';
-import { monthReport, allTimeReport, placeReport, reportMonths, monthKey, shiftMonth } from '@/lib/report';
+import { monthReport, allTimeReport, placeReport, reportMonths, monthKey, shiftMonth, orderMonth } from '@/lib/report';
 
 const A = '/reports';
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -681,14 +681,43 @@ function monthDeck(store, key, actions) {
   if (r.weeks.filter(w => w.bags).length > 1) deck.push({ id: 'week', in: 'stripes', color: '#1b3fd0', dur: 6000, el: <BestWeek weeks={r.weeks} best={r.bestWeek} monthShort={name.toLowerCase()} /> });
   if (r.topPlace) deck.push({ id: 'place', in: 'pixel', color: '#efeadf', dur: 6600, el: <PlaceOrange place={r.topPlace} /> });
   deck.push({ id: 'money', in: 'stripes', color: '#5c8f12', dur: 6600, el: <MoneyGreen paid={r.paid} spent={r.spent} profit={r.profit} record={r.record} name={name} /> });
-  if (r.badges.length) deck.push({ id: 'stamps', in: 'iris', color: '#fff', dur: 6800, el: <Stamps badges={r.badges} /> });
+  if (r.badges.length) deck.push({ id: 'stamps', in: 'iris', color: '#a3082c', dur: 6800, el: <Stamps badges={r.badges} /> });
   const fan = [...flavors].sort((a, b) => (b.id === r.topFlavor?.id) - (a.id === r.topFlavor?.id));
   deck.push({ id: 'end', in: 'pixel', color: '#004a33', dur: 12000, el: <MonthSummary bags={r.bags} profit={r.profit} badges={r.badges.length} fan={fan} onRestart={actions.restart} onClose={actions.close} /> });
   return deck;
 }
 
 // One point of sale (a Frizo freezer at another business), opened from its page.
-function placeDeck(store, id, actions) {
+function placeDeck(store, id, actions, month) {
+  return month ? placeMonthDeck(store, id, month, actions) : placeAllDeck(store, id, actions);
+}
+
+// One freezer, one month: the monthly report run over that freezer's sales only.
+function placeMonthDeck(store, id, key, actions) {
+  const { allOrders, allMovements = [], locations, flavors } = store;
+  const loc = locations.find(l => l._id === id);
+  const name = loc?.name || 'Punto de venta', N = name.toUpperCase();
+  const mName = monthName(key), M = mName.toUpperCase();
+  const r = monthReport({ orders: allOrders.filter(o => o.locationId === id), costs: [], locations }, key);
+  const deck = [{ id: 'intro', color: '#003d24', dur: 5200, el: <MonthIntro name={mName} center={[N, `EN ${M}`]} tail="FRIZO" /> }];
+  if (!r.bags) return [...deck, { id: 'empty', in: 'pixel', color: '#b8325c', dur: 8000, el: <EmptyMonth name={`${mName} en ${name}`} onClose={actions.close} /> }];
+
+  deck.push({ id: 'orange', in: 'pixel', color: '#efeadf', dur: 6600, el: <PlaceOrange place={{ name, bags: r.bags, paid: r.paid, owed: r.owed }} eyebrow={`En ${mName.toLowerCase()}`} /> });
+  const top = r.topFlavor && flavors.find(f => f.id === r.topFlavor.id);
+  if (top) deck.push({ id: 'flavor', in: 'burst', color: top.color || '#e03fb0', dur: 6400, el: <FlavorBang flavor={top} bags={r.topFlavor.bags} share={r.topFlavor.share} head={['LO QUE', 'MÁS PIDIERON', 'FUE']} /> });
+  if (r.weeks.filter(w => w.bags).length > 1) deck.push({ id: 'week', in: 'stripes', color: '#1b3fd0', dur: 6000, el: <BestWeek weeks={r.weeks} best={r.bestWeek} monthShort={mName.toLowerCase()} /> });
+  const restocks = allMovements.filter(m => m.locationId === id && m.type === 'restock' && orderMonth(m) === key);
+  if (restocks.length) {
+    const placed = restocks.reduce((s, m) => s + Object.values(m.quantities || {}).reduce((a, b) => a + (Number(b) || 0), 0), 0);
+    deck.push({ id: 'restocks', in: 'cut', color: '#3f8f78', dur: 6000, el: <WordStack words={[String(restocks.length), `REABASTECIDA${restocks.length === 1 ? '' : 'S'}`, placed.toLocaleString('en-US'), 'BOLSAS', 'LLEVADAS', `EN ${M}`]} /> });
+  }
+  const fan = top ? [top, ...flavors.filter(f => f.id !== top.id)] : flavors;
+  deck.push({ id: 'end', in: 'pixel', color: '#004a33', dur: 12000, el: <MonthSummary fan={fan} head={['¡GRACIAS,', `${N}!`]} facts={[[r.bags.toLocaleString('en-US'), 'bolsas'], [short(r.paid + r.owed), 'vendido'], [short(r.paid), 'cobrado']]} onRestart={actions.restart} onClose={actions.close} /> });
+  return deck;
+}
+
+// One freezer since its first day.
+function placeAllDeck(store, id, actions) {
   const { allOrders, allMovements = [], locations, flavors } = store;
   const r = placeReport({ orders: allOrders, movements: allMovements, locations }, id);
   const N = r.name.toUpperCase();
@@ -708,8 +737,7 @@ function placeDeck(store, id, actions) {
     deck.push({ id: 'restocks', in: 'cut', color: '#3f8f78', dur: 6000, el: <WordStack words={[String(r.restocks), `REABASTECIDA${r.restocks === 1 ? '' : 'S'}`, r.placed.toLocaleString('en-US'), 'BOLSAS LLEVADAS', `${r.stock} HOY`, 'EN EL CONGELADOR']} /> });
   }
   const fan = top ? [top, ...flavors.filter(f => f.id !== top.id)] : flavors;
-  const perWeek = String(r.perWeek).replace('.', ',');
-  deck.push({ id: 'end', in: 'pixel', color: '#004a33', dur: 12000, el: <MonthSummary fan={fan} head={['¡GRACIAS,', `${N}!`]} facts={[[r.bags.toLocaleString('en-US'), 'bolsas'], [short(r.paid), 'cobrado'], [perWeek, 'por semana']]} onRestart={actions.restart} onClose={actions.close} /> });
+  deck.push({ id: 'end', in: 'pixel', color: '#004a33', dur: 12000, el: <MonthSummary fan={fan} head={['¡GRACIAS,', `${N}!`]} facts={[[r.bags.toLocaleString('en-US'), 'bolsas'], [short(r.sold), 'vendido'], [short(r.paid), 'cobrado']]} onRestart={actions.restart} onClose={actions.close} /> });
   return deck;
 }
 
@@ -733,7 +761,7 @@ function allDeck(store, actions) {
   if (r.spentBy.length === 2) deck.push({ id: 'partners', in: 'cut', color: '#14170f', dur: 6000, el: <Partners a={r.spentBy[0]} b={r.spentBy[1]} meId={meId} bags={byTop.slice(1).concat(byTop)} /> });
   const words = [partners.length ? `${partners.length} SOCIO${partners.length > 1 ? 'S' : ''}` : 'UNA IDEA', `${r.flavorsSold} SABOR${r.flavorsSold > 1 ? 'ES' : ''}`, r.orders.toLocaleString('en-US'), 'PEDIDOS', 'CERO', 'EXCUSAS'];
   deck.push({ id: 'stack', in: 'cut', color: '#3f8f78', dur: 6000, el: <WordStack words={words} /> });
-  if (r.badges.length) deck.push({ id: 'medals', in: 'iris', color: '#fff', dur: 6800, el: <Medals badges={r.badges} /> });
+  if (r.badges.length) deck.push({ id: 'medals', in: 'iris', color: '#17112b', dur: 6800, el: <Medals badges={r.badges} /> });
   deck.push({ id: 'end', in: 'pixel', color: '#003d24', dur: 12000, el: <Poster r={r} flavorName={top.name} customer={r.topCustomer?.name} hero={byTop} onRestart={actions.restart} onClose={actions.close} /> });
   return deck;
 }
@@ -827,11 +855,11 @@ export function ReportPlayer({ kind, month, place }) {
   const st = useRef({ elapsed: 0, paused: false, busy: false, idx: 0 });
   const pausedRef = useRef(false);
   const burst = useConfetti(canvasRef, pausedRef);
-  const close = () => goBack(kind === 'place' ? `products/locations/${place}` : 'reports');
+  const close = () => goBack(kind === 'place' ? `reports/place/${place}` : 'reports');
   const actions = useRef({ close, restart: () => {} });
   const deck = useMemo(
     () => (kind === 'all' ? allDeck(store, actions.current)
-      : kind === 'place' ? placeDeck(store, place, actions.current)
+      : kind === 'place' ? placeDeck(store, place, actions.current, month)
         : monthDeck(store, month, actions.current)),
     [kind, month, place, store.allOrders, store.allCosts, store.allMovements, store.locations, store.partners, store.flavors], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -861,7 +889,7 @@ export function ReportPlayer({ kind, month, place }) {
   actions.current.restart = () => { setRun(r => r + 1); go(0, false); };
 
   useEffect(() => {
-    if (kind === 'month') localStorage.setItem(seenKey(month), '1');
+    if (month) localStorage.setItem(seenKey(kind === 'place' ? `${place}:${month}` : month), '1');
     let raf, last = performance.now();
     const tick = (t) => {
       const s = st.current, dt = t - last; last = t;
@@ -885,6 +913,20 @@ export function ReportPlayer({ kind, month, place }) {
     ['greenbubbles', 'redbubbles', 'mango', 'orangepulp', 'strawberry'].forEach(n => { new Image().src = `${A}/${n}.jpg`; });
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Paint the phone's status bar with the current card's color while the story is
+  // open (the app's cream otherwise shows as a white strip above it), then restore.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const was = { meta: meta?.content, bg: document.documentElement.style.backgroundColor };
+    return () => { if (meta) meta.content = was.meta; document.documentElement.style.backgroundColor = was.bg; };
+  }, []);
+  useEffect(() => {
+    const color = deck[idx]?.color;
+    if (!color) return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+    document.documentElement.style.backgroundColor = color;
+  }, [idx, deck]);
 
   // Tap right/left to move, hold to pause, swipe down to close (like Instagram stories).
   const press = useRef({ at: 0, hold: null, x: 0, y: 0, dy: 0, drag: false, lastY: 0, lastT: 0, vy: 0 });
@@ -938,7 +980,7 @@ export function ReportPlayer({ kind, month, place }) {
   };
 
   const placeName = kind === 'place' && (store.locations.find(l => l._id === place)?.name || '');
-  const title = kind === 'all' ? 'FRIZO · DESDE EL DÍA 1' : kind === 'place' ? `FRIZO · ${placeName.toUpperCase()}` : `FRIZO · ${monthName(month).toUpperCase()}`;
+  const title = kind === 'all' ? 'FRIZO · DESDE EL DÍA 1' : kind === 'place' ? `${placeName.toUpperCase()} · ${month ? monthName(month).toUpperCase() : 'DESDE EL DÍA 1'}` : `FRIZO · ${monthName(month).toUpperCase()}`;
   const card = deck[Math.min(idx, deck.length - 1)];
   return (
     <div ref={rootRef} className="rp" data-no-pull>
@@ -958,25 +1000,32 @@ export function ReportPlayer({ kind, month, place }) {
 }
 
 // ─── picker ─────────────────────────────────────────────────────────────────
-export function ReportsPage() {
-  const { allOrders, flavors, partners } = useStore();
+// The two covers (this month, since day one), for the whole business or, with
+// placeId, for one point of sale.
+export function ReportsPage({ placeId }) {
+  const { allOrders: everything, flavors, partners, locations } = useStore();
+  const loc = placeId && locations.find(l => l._id === placeId);
+  const allOrders = useMemo(() => (placeId ? everything.filter(o => o.locationId === placeId) : everything), [everything, placeId]);
+  const base = placeId ? `reports/place/${placeId}` : 'reports';
   const months = useMemo(() => reportMonths(allOrders), [allOrders]);
   const current = monthKey(new Date());
   const hasCurrent = allOrders.some(o => o.status !== 'cancelado' && o.date && monthKey(new Date(o.date)) === current);
   const [i, setI] = useState(() => (!hasCurrent && months.length > 1 ? 1 : 0));
   const key = months[Math.min(i, months.length - 1)];
   const name = monthName(key);
-  const isNew = key === shiftMonth(current, -1) && !localStorage.getItem(seenKey(key));
+  const isNew = key === shiftMonth(current, -1) && !localStorage.getItem(seenKey(placeId ? `${placeId}:${key}` : key));
   const first = useMemo(() => allOrders.filter(o => o.status !== 'cancelado').reduce((m, o) => (!m || o.date < m ? o.date : m), null), [allOrders]);
   const M = name.toUpperCase();
   const names = partners.map(p => (p.name || '').trim().split(' ')[0]).filter(Boolean);
+  const openMonth = () => navigate(`${base}/month/${key}`);
 
   return (
-    <Screen title="Reportes" eyebrow={names.length ? `Solo para ${names.join(' y ')} 👀` : 'Solo para los socios 👀'}
-      back={{ label: 'Volver', onClick: () => goBack('dashboard') }}>
+    <Screen title={loc ? `Reportes · ${loc.name}` : 'Reportes'}
+      eyebrow={loc ? 'Solo lo de este punto de venta' : names.length ? `Solo para ${names.join(' y ')} 👀` : 'Solo para los socios 👀'}
+      back={{ label: 'Volver', onClick: () => goBack(placeId ? `products/locations/${placeId}` : 'dashboard') }}>
       <div className="space-y-3">
-        <div role="button" tabIndex={0} className="rp-cover month cursor-pointer" onClick={() => navigate(`reports/month/${key}`)}
-          onKeyDown={e => e.key === 'Enter' && navigate(`reports/month/${key}`)}>
+        <div role="button" tabIndex={0} className="rp-cover month cursor-pointer" onClick={openMonth}
+          onKeyDown={e => e.key === 'Enter' && openMonth()}>
           <div className="rp-switch" onClick={e => e.stopPropagation()}>
             <button type="button" aria-label="Mes anterior" disabled={i >= months.length - 1} onClick={() => setI(i + 1)}><ChevronLeft className="size-5" /></button>
             <span>{name}{key === current ? ' · hasta hoy' : ''}</span>
@@ -990,7 +1039,7 @@ export function ReportsPage() {
           <div className="lbl"><small>Reporte del mes</small><b>{name}</b>{isNew && <span className="new">NUEVO</span>}</div>
         </div>
 
-        <button type="button" className="rp-cover all" onClick={() => navigate('reports/all')} disabled={!first}>
+        <button type="button" className="rp-cover all" onClick={() => navigate(`${base}/all`)} disabled={!first}>
           <svg className="swoosh-mini" viewBox="0 0 340 300" preserveAspectRatio="none"><path d="M -20 230 C 80 300, 220 260, 230 160 C 240 70, 140 60, 160 150 C 180 240, 300 260, 380 200" fill="none" stroke="#2fbf4f" strokeWidth="34" strokeLinecap="round" opacity=".9" /></svg>
           <div className="bigt">Desde<br /><i>el</i> día<br />uno.
             {first && <span className="since">Desde el {new Date(first).toLocaleDateString('es', { day: 'numeric', month: 'long' })}</span>}

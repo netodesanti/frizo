@@ -22,7 +22,7 @@ const ReportsPage = lazy(() => import('@/pages/reports').then(m => ({ default: m
 const ReportPlayer = lazy(() => import('@/pages/reports').then(m => ({ default: m.ReportPlayer })));
 
 function Screens({ route }) {
-  const [tab, sub, id] = route.split('/');
+  const [tab, sub, id, ...rest] = route.split('/');
   switch (tab) {
     case 'orders':
       if (sub === 'new') return <NewOrderPage />;
@@ -33,7 +33,12 @@ function Screens({ route }) {
     case 'reports':
       if (sub === 'all') return <ReportPlayer key="all" kind="all" />;
       if (sub === 'month' && id) return <ReportPlayer key={id} kind="month" month={id} />;
-      if (sub === 'place' && id) return <ReportPlayer key={`place-${id}`} kind="place" place={id} />;
+      // One point of sale: reports/place/<id> (its covers), …/all, …/month/<YYYY-MM>
+      if (sub === 'place' && id) {
+        if (rest[0] === 'all') return <ReportPlayer key={`place-${id}-all`} kind="place" place={id} />;
+        if (rest[0] === 'month' && rest[1]) return <ReportPlayer key={`place-${id}-${rest[1]}`} kind="place" place={id} month={rest[1]} />;
+        return <ReportsPage key={`place-${id}`} placeId={id} />;
+      }
       return <ReportsPage />;
     case 'products':
       if (sub === 'locations' && id) return <LocationPage id={id} />;
@@ -55,8 +60,8 @@ function Screens({ route }) {
 function Shell() {
   const route = useRoute();
   const { loading, stock } = useStore();
-  // Reportes opens from Inicio, so Inicio stays lit while it's open.
-  const tab = route.startsWith('reports') ? 'dashboard' : route.split('/')[0];
+  // Reportes opens from Inicio (a point of sale's from Productos), so that tab stays lit.
+  const tab = route.startsWith('reports/place') ? 'products' : route.startsWith('reports') ? 'dashboard' : route.split('/')[0];
 
   if (loading) {
     return <Splash />;

@@ -155,7 +155,7 @@ export function LocationPage({ id }) {
         </Button>
       </div>
 
-      <ListItem icon={Sparkles} tone="lilac" title="Ver reporte" subtitle={`Todo lo de ${loc.name}, en historias`} chevron
+      <ListItem icon={Sparkles} tone="lilac" title="Reportes" subtitle={`El mes y desde el día uno de ${loc.name}, en historias`} chevron
         onClick={() => navigate(`reports/place/${id}`)} />
 
       <div className="grid grid-cols-3 gap-3">
