@@ -16,7 +16,7 @@ import { myPartnerId } from '@/lib/data';
 import { money } from '@/lib/format';
 import { navigate, goBack } from '@/lib/nav';
 import { Screen } from '@/components/kit';
-import { monthReport, allTimeReport, reportMonths, monthKey, shiftMonth } from '@/lib/report';
+import { monthReport, allTimeReport, placeReport, reportMonths, monthKey, shiftMonth } from '@/lib/report';
 
 const A = '/reports';
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -131,10 +131,12 @@ function Bag({ flavor, className = '', style }) {
 }
 
 // ─── monthly cards ──────────────────────────────────────────────────────────
-function MonthIntro({ name }) {
+// Rows of `name` scrolling over two still center lines, then rows of `tail`.
+function MonthIntro({ name, center = ['TU MES', 'EN FRIZO'], tail = 'FRIZO' }) {
   const M = name.toUpperCase();
-  const rows = [[M, 170, 0.3], [M, 120, 0.5], [M, 86, 0.75], ['TU MES', 68, 1, true], ['EN FRIZO', 68, 1, true], ['FRIZO', 86, 0.75], ['FRIZO', 120, 0.5], ['FRIZO', 170, 0.3]];
+  const rows = [[M, 170, 0.3], [M, 120, 0.5], [M, 86, 0.75], [center[0], 68, 1, true], [center[1], 68, 1, true], [tail, 86, 0.75], [tail, 120, 0.5], [tail, 170, 0.3]];
   const ref = useFx((root) => {
+    $$(root, '.row.c span').forEach(s => fitWidth(s, s, 30));
     const els = $$(root, '.row'), mid = (els.length - 1) / 2;
     els.forEach((el, i) => {
       const d = Math.abs(i - mid);
@@ -181,7 +183,7 @@ function BagsVideo({ bags, deltaPct, prevName, name }) {
   );
 }
 
-function FlavorBang({ flavor, bags, share }) {
+function FlavorBang({ flavor, bags, share, head = ['EL SABOR', 'DEL MES', 'FUE'], shareOf = 'del mes' }) {
   const color = flavor?.color || '#e03fb0';
   const ref = useFx((root, later) => {
     const mk = $(root, '.marker');
@@ -197,34 +199,41 @@ function FlavorBang({ flavor, bags, share }) {
         <svg viewBox="-260 -260 520 520"><g stroke={lighten(color.startsWith('#') ? color : '#e03fb0', 0.45)} strokeWidth="4.5" strokeLinecap="round" fill="none">{BOOM.map((d, i) => <path key={i} d={d} />)}</g></svg>
       </div></div>
       <div className="bagbox"><Bag flavor={flavor} /></div>
-      <div className="head bowl in" style={{ animationDelay: '.2s' }}>EL SABOR<br />DEL MES<br />FUE</div>
+      <div className="head bowl in" style={{ animationDelay: '.2s' }}>{head.map((l, i) => <div key={i}>{l}</div>)}</div>
       <div><span className="marker" style={{ fontSize: 76 }}>¡{shortFlavor(flavor?.name || 'Frizo')}!</span></div>
-      <div className="stat bc"><span>{bags} bolsas</span><span>{share}% del mes</span></div>
+      <div className="stat bc"><span>{bags} bolsas</span><span>{share}% {shareOf}</span></div>
     </section>
   );
 }
 
-function BestWeek({ weeks, best, monthShort }) {
-  const max = Math.max(...weeks.map(w => w.bags), 1);
+// Blue bar chart with the best bar lit: weeks of a month, or months of a freezer.
+function BarsCard({ eyebrow, title, when, bars, best, caption }) {
+  const max = Math.max(...bars.map(w => w.bags), 1);
   const ref = useFx((root) => {
     $$(root, '.colm b').forEach((b, i) => { b.style.transitionDelay = `${700 + i * 120}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = 'scaleY(1)'; })); });
     odometer($(root, '.odoWeek'), best.bags.toLocaleString('en-US'), 350);
   });
   return (
     <section ref={ref} className="rp-card c-week">
-      <div className="eyebrow in" style={{ opacity: 0.8 }}>{best.from} – {best.to} de {monthShort}</div>
-      <div className="head bc in" style={{ animationDelay: '.15s' }}>Semana<br />estrella</div>
-      <div className="sold in" style={{ animationDelay: '.3s' }}><span className="n bc"><span className="odoWeek" /></span> bolsas vendidas<br />esa semana 🔥</div>
+      <div className="eyebrow in" style={{ opacity: 0.8 }}>{eyebrow}</div>
+      <div className="head bc in" style={{ animationDelay: '.15s' }}>{title[0]}<br />{title[1]}</div>
+      <div className="sold in" style={{ animationDelay: '.3s' }}><span className="n bc"><span className="odoWeek" /></span> bolsas vendidas<br />{when} 🔥</div>
       <div className="chart">
-        {weeks.map(w => (
-          <div key={w.from} className={`colm${w === best ? ' best' : ''}`}>
-            <em>{w.bags}</em><b style={{ height: `${Math.max(4, (w.bags / max) * 78)}%` }} /><span>{w.from}–{w.to}</span>
+        {bars.map(w => (
+          <div key={w.key} className={`colm${w === best ? ' best' : ''}`}>
+            <em>{w.bags}</em><b style={{ height: `${Math.max(4, (w.bags / max) * 78)}%` }} /><span>{w.label}</span>
           </div>
         ))}
       </div>
-      <div className="caption in" style={{ animationDelay: '1.4s' }}>Bolsas vendidas por semana</div>
+      <div className="caption in" style={{ animationDelay: '1.4s' }}>{caption}</div>
     </section>
   );
+}
+
+function BestWeek({ weeks, best, monthShort }) {
+  const bars = weeks.map(w => ({ ...w, key: w.from, label: `${w.from}–${w.to}` }));
+  return <BarsCard eyebrow={`${best.from} – ${best.to} de ${monthShort}`} title={['Semana', 'estrella']} when="esa semana"
+    bars={bars} best={bars[weeks.indexOf(best)]} caption="Bolsas vendidas por semana" />;
 }
 
 // The orange is cut into rows; a text row becomes a band of exactly that slice's
@@ -239,7 +248,7 @@ const SLICES = [
 ];
 const sliceT = (s) => `translate(${s.dx}px, ${s.dy}px) rotate(${s.r}deg)`;
 
-function PlaceOrange({ place }) {
+function PlaceOrange({ place, eyebrow = 'Punto de venta del mes' }) {
   const texts = [`${place.name.toUpperCase()} COMPRÓ`, `${place.bags} BOLSAS`];
   const ref = useFx((root, later) => {
     // Grow the 340px orange to fill its space; the bands may run a little past the edges.
@@ -265,7 +274,7 @@ function PlaceOrange({ place }) {
   });
   return (
     <section ref={ref} className="rp-card c-orange">
-      <div className="eyebrow in" style={{ opacity: 0.7, alignSelf: 'flex-start' }}>Punto de venta del mes</div>
+      <div className="eyebrow in" style={{ opacity: 0.7, alignSelf: 'flex-start' }}>{eyebrow}</div>
       <div className="orbwrap"><div className="scaler"><div className="orb">
         {SLICES.map(s => (
           <div key={s.a} className="sl" style={{ clipPath: `inset(${s.a}px 0 ${OW - s.b}px 0)`, transformOrigin: `50% ${(s.a + s.b) / 2}px` }}>
@@ -349,19 +358,19 @@ function Stamps({ badges }) {
   );
 }
 
-function MonthSummary({ bags, profit, badges, fan, onRestart, onClose }) {
+function MonthSummary({ bags, profit, badges, fan, onRestart, onClose, head = ['¡QUÉ', 'MES,', 'SOCIOS!'], facts }) {
+  const shown = facts || [[bags.toLocaleString('en-US'), 'bolsas'], [short(profit), 'ganancia'], [badges, `insignia${badges === 1 ? '' : 's'}`]];
   const ref = useFx((root, later) => {
+    $$(root, '.head span').forEach(s => fitWidth(s, s.firstChild, 30));
     $$(root, '.head span').forEach((s, i) => later(() => { s.style.animation = 'rp-slam .45s cubic-bezier(.2,1.4,.4,1) both'; }, 150 + i * 330));
     $$(root, '.fan > *').forEach((im, i) => later(() => { im.style.animation = 'rp-fanIn .7s cubic-bezier(.2,1.2,.4,1) both'; }, 1300 + i * 160));
   });
   const spots = [{ left: '3%', transform: 'rotate(-16deg)' }, { right: '3%', transform: 'rotate(16deg)' }, { left: '27%', bottom: '4cqw' }];
   return (
     <section ref={ref} className="rp-card c-msum">
-      <div className="head bowl"><span>¡QUÉ</span><span>MES,</span><span>SOCIOS!</span></div>
+      <div className="head bowl">{head.map((l, i) => <span key={i}><em>{l}</em></span>)}</div>
       <div className="facts in" style={{ animationDelay: '1.1s' }}>
-        <div><b>{bags.toLocaleString('en-US')}</b><small>bolsas</small></div>
-        <div><b>{short(profit)}</b><small>ganancia</small></div>
-        <div><b>{badges}</b><small>insignia{badges === 1 ? '' : 's'}</small></div>
+        {shown.map(([v, k]) => <div key={k}><b>{v}</b><small>{k}</small></div>)}
       </div>
       <div className="fan">{fan.slice(0, 3).map((f, i) => <Bag key={f.id} flavor={f} style={spots[i]} />)}</div>
       <div className="btns"><button type="button" className="btn-a" onClick={onRestart}>↺ Otra vez</button><button type="button" className="btn-b" onClick={onClose}>Listo</button></div>
@@ -675,6 +684,32 @@ function monthDeck(store, key, actions) {
   return deck;
 }
 
+// One point of sale (a Frizo freezer at another business), opened from its page.
+function placeDeck(store, id, actions) {
+  const { allOrders, allMovements = [], locations, flavors } = store;
+  const r = placeReport({ orders: allOrders, movements: allMovements, locations }, id);
+  const N = r.name.toUpperCase();
+  const deck = [{ id: 'intro', color: '#003d24', dur: 5200, el: <MonthIntro name={r.name} center={['FRIZO EN', N]} tail="FRIZO" /> }];
+  if (!r.bags) return [...deck, { id: 'empty', in: 'pixel', color: '#b8325c', dur: 8000, el: <EmptyMonth name={r.name} onClose={actions.close} /> }];
+
+  const since = r.first && new Date(r.first).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+  deck.push({ id: 'orange', in: 'pixel', color: '#efeadf', dur: 6600, el: <PlaceOrange place={{ name: r.name, bags: r.bags, paid: r.paid, owed: r.owed }} eyebrow={since ? `Desde el ${since}` : 'Desde el inicio'} /> });
+  const top = r.topFlavor && flavors.find(f => f.id === r.topFlavor.id);
+  if (top) deck.push({ id: 'flavor', in: 'burst', color: top.color || '#e03fb0', dur: 6400, el: <FlavorBang flavor={top} bags={r.topFlavor.bags} share={r.topFlavor.share} head={['LO QUE', 'MÁS PIDEN', 'ES']} shareOf="de lo vendido" /> });
+  if (r.months.filter(m => m.bags).length > 1) {
+    const bars = r.months.map(m => ({ ...m, label: monthName(m.key).slice(0, 3).toLowerCase() }));
+    const best = bars.find(b => b.key === r.bestMonth.key);
+    deck.push({ id: 'months', in: 'stripes', color: '#1b3fd0', dur: 6000, el: <BarsCard eyebrow={monthName(best.key)} title={['Mejor', 'mes']} when={`en ${monthName(best.key).toLowerCase()}`} bars={bars} best={best} caption="Bolsas vendidas por mes" /> });
+  }
+  if (r.restocks) {
+    deck.push({ id: 'restocks', in: 'cut', color: '#3f8f78', dur: 6000, el: <WordStack words={[String(r.restocks), `REABASTECIDA${r.restocks === 1 ? '' : 'S'}`, r.placed.toLocaleString('en-US'), 'BOLSAS LLEVADAS', `${r.stock} HOY`, 'EN EL CONGELADOR']} /> });
+  }
+  const fan = top ? [top, ...flavors.filter(f => f.id !== top.id)] : flavors;
+  const perWeek = String(r.perWeek).replace('.', ',');
+  deck.push({ id: 'end', in: 'pixel', color: '#004a33', dur: 12000, el: <MonthSummary fan={fan} head={['¡GRACIAS,', `${N}!`]} facts={[[r.bags.toLocaleString('en-US'), 'bolsas'], [short(r.paid), 'cobrado'], [perWeek, 'por semana']]} onRestart={actions.restart} onClose={actions.close} /> });
+  return deck;
+}
+
 function allDeck(store, actions) {
   const { allOrders, allCosts, locations, partners, flavors } = store;
   const r = allTimeReport({ orders: allOrders, costs: allCosts, locations, partners });
@@ -781,7 +816,7 @@ function useConfetti(canvasRef, pausedRef) {
 }
 
 // ─── player ─────────────────────────────────────────────────────────────────
-export function ReportPlayer({ kind, month }) {
+export function ReportPlayer({ kind, month, place }) {
   const store = useStore();
   const [idx, setIdx] = useState(0);
   const [run, setRun] = useState(0);
@@ -789,11 +824,13 @@ export function ReportPlayer({ kind, month }) {
   const st = useRef({ elapsed: 0, paused: false, busy: false, idx: 0 });
   const pausedRef = useRef(false);
   const burst = useConfetti(canvasRef, pausedRef);
-  const close = () => goBack('reports');
+  const close = () => goBack(kind === 'place' ? `products/locations/${place}` : 'reports');
   const actions = useRef({ close, restart: () => {} });
   const deck = useMemo(
-    () => (kind === 'all' ? allDeck(store, actions.current) : monthDeck(store, month, actions.current)),
-    [kind, month, store.allOrders, store.allCosts, store.locations, store.partners, store.flavors], // eslint-disable-line react-hooks/exhaustive-deps
+    () => (kind === 'all' ? allDeck(store, actions.current)
+      : kind === 'place' ? placeDeck(store, place, actions.current)
+        : monthDeck(store, month, actions.current)),
+    [kind, month, place, store.allOrders, store.allCosts, store.allMovements, store.locations, store.partners, store.flavors], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const deckRef = useRef(deck); deckRef.current = deck;
 
@@ -897,7 +934,8 @@ export function ReportPlayer({ kind, month }) {
     p.at = 0; p.drag = false;
   };
 
-  const title = kind === 'all' ? 'FRIZO · DESDE EL DÍA 1' : `FRIZO · ${monthName(month).toUpperCase()}`;
+  const placeName = kind === 'place' && (store.locations.find(l => l._id === place)?.name || '');
+  const title = kind === 'all' ? 'FRIZO · DESDE EL DÍA 1' : kind === 'place' ? `FRIZO · ${placeName.toUpperCase()}` : `FRIZO · ${monthName(month).toUpperCase()}`;
   const card = deck[Math.min(idx, deck.length - 1)];
   return (
     <div ref={rootRef} className="rp" data-no-pull>

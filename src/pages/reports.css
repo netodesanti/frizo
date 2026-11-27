@@ -142,7 +142,8 @@
 /* ── month: summary ── */
 .rp .c-msum { background: #004a33; color: #ffaee0; }
 .rp .c-msum .head { font-size: min(90px, 20cqw); }
-.rp .c-msum .head span { display: block; opacity: 0; }
+.rp .c-msum .head span { display: block; opacity: 0; white-space: nowrap; }
+.rp .c-msum .head em { font-style: normal; display: inline-block; }
 .rp .c-msum .facts { display: flex; gap: 8cqw; margin-top: 26px; }
 .rp .c-msum .facts b { display: block; font-family: var(--rp-bc); font-weight: 800; font-size: min(56px, 12.5cqw); line-height: 1; }
 .rp .c-msum .facts small { font-size: 15px; font-weight: 700; opacity: .85; }
@@ -229,7 +230,7 @@
 
 /* ── all time: word stack ── */
 .rp .c-stack { background: var(--rp-teal); color: var(--rp-ink); justify-content: center; align-items: center; }
-.rp .stack { font-family: var(--rp-bric); font-size: 54px; line-height: .95; letter-spacing: -.03em; text-align: center; position: relative; z-index: 3; }
+.rp .stack { font-family: var(--rp-bric); font-size: min(54px, 12cqw); line-height: .95; letter-spacing: -.03em; text-align: center; position: relative; z-index: 3; }
 .rp .stack .w { font-weight: 200; opacity: 0; display: block; }
 .rp .stack .w.show { opacity: 1; }
 .rp .stack .w.bold { font-weight: 800; color: #fff; }

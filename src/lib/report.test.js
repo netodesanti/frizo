@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthReport, allTimeReport, reportMonths, shiftMonth } from './report.js';
+import { monthReport, allTimeReport, placeReport, reportMonths, shiftMonth } from './report.js';
 
 // Local-time ISO, like the app saves.
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).toISOString();
@@ -109,4 +109,26 @@ test('allTimeReport: what each partner paid in expenses', () => {
 
 test('allTimeReport is null with no sales', () => {
   assert.equal(allTimeReport({ orders: [], costs: [] }), null);
+});
+
+test('placeReport: one freezer\'s sales, money, restocks and months', () => {
+  const orders = [
+    order(at(2026, 9, 10), { verde: 4 }, { locationId: 'L1', customer: 'Demasa', status: 'pagado' }),
+    order(at(2026, 11, 3), { antioxidante: 6, verde: 1 }, { locationId: 'L1', customer: 'Demasa', status: 'entregado', paidAmount: 1000 }),
+    order(at(2026, 11, 4), { boost: 9 }, { customer: 'Ana' }),
+  ];
+  const movements = [
+    { type: 'restock', locationId: 'L1', quantities: { verde: 10, antioxidante: 8 }, date: at(2026, 9, 1) },
+    { type: 'restock', locationId: 'L1', quantities: { verde: 6 }, date: at(2026, 11, 1) },
+    { type: 'restock', locationId: 'L2', quantities: { verde: 50 }, date: at(2026, 11, 1) },
+  ];
+  const r = placeReport({ orders, movements, locations: [{ _id: 'L1', name: 'Demasa', stock: { verde: 3, boost: 2 } }] }, 'L1', new Date(2026, 10, 27));
+  assert.equal(r.name, 'Demasa');
+  assert.equal(r.bags, 11);
+  assert.equal(r.paid, 5000);
+  assert.equal(r.owed, 6000);
+  assert.equal(r.topFlavor.id, 'antioxidante');
+  assert.deepEqual(r.months.map(m => [m.key, m.bags]), [['2026-09', 4], ['2026-10', 0], ['2026-11', 7]]);
+  assert.equal(r.bestMonth.key, '2026-11');
+  assert.deepEqual([r.restocks, r.placed, r.stock], [2, 24, 5]);
 });

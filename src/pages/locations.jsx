@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardCheck, ClipboardList, PackageMinus, PackagePlus, Pencil, Plus, Refrigerator, ShoppingBag } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, PackageMinus, PackagePlus, Pencil, Plus, Refrigerator, ShoppingBag, Sparkles } from 'lucide-react';
 import { useStore } from '@/lib/store';
 import {
   DEFAULT_LOCATION_PRICE, cleanQty, flavorOf, movementOf, newId, orderTotal, owedOf, paidOf, sumBy, sumQty,
@@ -154,6 +154,9 @@ export function LocationPage({ id }) {
           {owed ? `Registrar pago · ${money(owed)}` : 'Nada por cobrar'}
         </Button>
       </div>
+
+      <ListItem icon={Sparkles} tone="lilac" title="Ver reporte" subtitle={`Todo lo de ${loc.name}, en historias`} chevron
+        onClick={() => navigate(`reports/place/${id}`)} />
 
       <div className="grid grid-cols-3 gap-3">
         {flavors.map(f => {

@@ -1,6 +1,6 @@
 // Numbers behind the story-style reports (Reportes): one month, or everything
 // since the first order. Pure, so `npm test` covers it. Imports stay relative.
-import { sumBy, summarize, paidOf, owedOf } from './ledger.js';
+import { sumBy, sumQty, summarize, paidOf, owedOf } from './ledger.js';
 
 const DAY = 86400000;
 const live = (orders) => orders.filter(o => o.status !== 'cancelado');
@@ -180,5 +180,34 @@ export function allTimeReport({ orders, costs, locations = [], partners = [] }, 
     topFlavor: top, places: places(all), topCustomer, spentBy, badges,
     topCustomers: customers.slice(0, 3).map(c => ({ name: c.name, orders: c.orders, bags: c.bags })),
     flavorsSold: flavors.length,
+  };
+}
+
+// One point of sale: a Frizo freezer kept at another business. Its sales are the
+// orders tagged with its locationId; restocks are the bags taken to it.
+export function placeReport({ orders, movements = [], locations = [] }, id, now = new Date()) {
+  const loc = locations.find(l => l._id === id);
+  const sales = live(orders).filter(o => o.locationId === id).sort((a, b) => a.date.localeCompare(b.date));
+  const restocks = movements.filter(m => m.locationId === id && m.type === 'restock');
+  const s = summarize(sales, []);
+  const first = [sales[0]?.date, ...restocks.map(m => m.date), loc?.createdAt].filter(Boolean).sort()[0] || null;
+
+  const flavors = flavorTotals(sales);
+  const top = flavors[0] ? { ...flavors[0], share: Math.round((flavors[0].bags / s.bags) * 100) } : null;
+
+  // Bags sold each month, from the first activity to now (at most the last 6).
+  const byMonth = {};
+  for (const o of sales) byMonth[orderMonth(o)] = (byMonth[orderMonth(o)] || 0) + (o.totalBags || 0);
+  const months = [];
+  if (first) for (let k = monthKey(now); k >= monthKey(new Date(first)) && months.length < 6; k = shiftMonth(k, -1)) months.unshift({ key: k, bags: byMonth[k] || 0 });
+  const bestMonth = months.reduce((b, m) => (!b || m.bags > b.bags ? m : b), null);
+
+  const weeks = first ? Math.max(1, (now - new Date(first)) / (7 * DAY)) : 1;
+  return {
+    name: loc?.name || sales[0]?.customer || 'Punto de venta', first,
+    bags: s.bags, sales: s.count, paid: s.paid, owed: s.pending,
+    topFlavor: top, months, bestMonth,
+    restocks: restocks.length, placed: sumBy(restocks, m => sumQty(m.quantities)), stock: sumQty(loc?.stock),
+    perWeek: Math.round((s.bags / weeks) * 10) / 10,
   };
 }
