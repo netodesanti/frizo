@@ -73,10 +73,12 @@
 .rp .c-video { background: #c93a78; color: var(--rp-cream); justify-content: center; align-items: center; text-align: center; }
 .rp .c-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .rp .c-video .tint { background: #b8325c; mix-blend-mode: multiply; opacity: .45; }
-.rp .c-video .slams { text-shadow: 0 2px 18px rgba(90,0,40,.35); }
+.rp .c-video .center { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; }
+.rp .c-video .slams { position: relative; text-shadow: 0 2px 18px rgba(90,0,40,.35); }
+.rp .c-video .deltawrap { position: absolute; top: 100%; left: -60px; right: -60px; margin-top: 18px; text-align: center; }
 .rp .c-video .sl { display: block; font-size: 66px; opacity: 0; }
 .rp .c-video .sl.n { font-size: 128px; white-space: nowrap; }
-.rp .c-video .delta { display: inline-block; margin-top: 18px; background: var(--rp-cream); color: #c42a76; font-weight: 800; padding: 7px 14px; border-radius: 30px; font-size: 15px; opacity: 0; font-family: 'Plus Jakarta Sans Variable', sans-serif; text-transform: none; letter-spacing: 0; text-shadow: none; }
+.rp .c-video .delta { display: inline-block; white-space: nowrap; background: var(--rp-cream); color: #c42a76; font-weight: 800; padding: 7px 14px; border-radius: 30px; font-size: 15px; opacity: 0; font-family: 'Plus Jakarta Sans Variable', sans-serif; text-transform: none; letter-spacing: 0; text-shadow: none; }
 .rp .c-video .foot { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 36px); left: 0; right: 0; z-index: 2; font-size: 15px; font-weight: 700; }
 .rp .c-video .foot i { font-family: var(--rp-marker); font-style: normal; font-weight: 400; font-size: 17px; margin-left: 4px; }
 

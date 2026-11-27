@@ -168,10 +168,13 @@ function BagsVideo({ bags, deltaPct, prevName, name }) {
     <section ref={ref} className="rp-card c-video">
       <video src={`${A}/blending-pink.mp4`} autoPlay muted loop playsInline preload="auto" />
       <div className="tint" />
-      <div className="slams bc lift">
-        <span className="sl n"><span className="odoN" /></span>
-        {lines.map(l => <span key={l} className="sl">{l}</span>)}
-        {deltaPct != null && <span className="delta">{deltaPct >= 0 ? '▲' : '▼'} {Math.abs(deltaPct)}% {deltaPct >= 0 ? 'más' : 'menos'} que {prevName.toLowerCase()}</span>}
+      {/* Centered on the whole screen; the pill hangs below without moving the center. */}
+      <div className="center">
+        <div className="slams bc">
+          <span className="sl n"><span className="odoN" /></span>
+          {lines.map(l => <span key={l} className="sl">{l}</span>)}
+          {deltaPct != null && <div className="deltawrap"><span className="delta">{deltaPct >= 0 ? '▲' : '▼'} {Math.abs(deltaPct)}% {deltaPct >= 0 ? 'más' : 'menos'} que {prevName.toLowerCase()}</span></div>}
+        </div>
       </div>
       <div className="foot">Frizo <i>{name}</i></div>
     </section>
