@@ -439,30 +439,24 @@ function FirstOrder({ customer, date, days }) {
   );
 }
 
-// A wall of bags pops in to fill the screen, then dims behind the total.
-function BagWall({ bags, flavors }) {
-  const cells = useMemo(() => {
-    let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    return Array.from({ length: 40 }, (_, i) => ({ f: flavors[i % flavors.length], rot: (r() - 0.5) * 26, delay: Math.round(r() * 1600) }));
-  }, [flavors]);
+// The total over an orange slice turning slowly, like a record.
+function SpinBags({ bags }) {
   const ref = useFx((root, later) => {
-    $$(root, '.wall > *').forEach((el, i) => el.animate(
-      [{ opacity: 0, transform: `scale(.3) rotate(${cells[i].rot - 40}deg)` }, { opacity: 1, transform: `scale(1) rotate(${cells[i].rot}deg)` }],
-      { duration: 420, delay: cells[i].delay, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'both' },
-    ));
-    later(() => $(root, '.wall').classList.add('dim'), 2100);
-    later(() => odometer($(root, '.odoBags'), bags.toLocaleString('en-US')), 2200);
+    const b = (n) => $(root, `[data-b="${n}"]`);
+    later(() => b(1).classList.remove('hide'), 150);
+    odometer($(root, '.odoBags'), bags.toLocaleString('en-US'), 300);
+    [2, 3, 4].forEach((n, i) => later(() => b(n).classList.remove('hide'), 900 + i * 250));
+    later(() => [1, 3, 4].forEach(n => { b(n).style.opacity = 0; }), 3800);
+    $(root, '.slice').animate([{ opacity: 0, transform: 'scale(.6) rotate(-90deg)' }, { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: 900, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' });
   });
   return (
-    <section ref={ref} className="rp-card c-wall">
-      <div className="wall">{cells.map((c, i) => <Bag key={i} flavor={c.f} />)}</div>
-      <div className="center">
-        <div>
-          <div className="t in" style={{ animationDelay: '2.2s' }}>Vendieron</div>
-          <div className="big"><span className="odoBags" /></div>
-          <div className="t in" style={{ animationDelay: '2.6s' }}>bolsas desde<br />que empezaron.</div>
-        </div>
-      </div>
+    <section ref={ref} className="rp-card c-spin">
+      <div className="slicebox"><img className="slice" src={`${A}/orange-slice.webp`} alt="" /></div>
+      <div className="ast" style={{ width: 46, height: 46, left: 22, top: '34%' }}>{AST}</div>
+      <div className="ast" style={{ width: 120, height: 120, right: -30, bottom: -30 }}>{AST}</div>
+      <div className="t"><span className="w hide" data-b="1">Vendieron</span></div>
+      <div className="big"><span className="odoBags" /></div>
+      <div className="t"><span className="w hide" data-b="2">bolsas</span> <span className="w hide" data-b="3">desde que</span><br /><span className="w hide" data-b="4">empezaron.</span></div>
     </section>
   );
 }
@@ -641,7 +635,8 @@ function Poster({ r, flavorName, customer, hero, onRestart, onClose }) {
   });
   const spots = [{ left: 8, transform: 'rotate(-15deg)' }, { right: 8, transform: 'rotate(15deg)' }, { left: '50%', marginLeft: -64, top: -6 }];
   const facts = [
-    ['Bolsas', r.bags.toLocaleString('en-US')], ['Ganancia', short(r.profit)],
+    // While still in the red, show everything brought in rather than a negative profit.
+    ['Bolsas', r.bags.toLocaleString('en-US')], r.profit >= 0 ? ['Ganancia', short(r.profit)] : ['Generado', short(r.paid)],
     ['Sabor top', flavorName], ['Cliente top', customer || '—'],
     ['Direcciones', r.places.count], ['Insignias', r.badges.length],
   ];
@@ -692,7 +687,7 @@ function allDeck(store, actions) {
 
   const deck = [{ id: 'intro', color: '#c6f24e', dur: 5200, el: <AllIntro since={firstDate.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })} peek={flavors} /> }];
   if (r.first.customer) deck.push({ id: 'first', in: 'pixel', color: '#1f3a52', dur: 7200, el: <FirstOrder customer={r.first.customer} date={firstDate.toLocaleDateString('es', { day: 'numeric', month: 'long' }).replace(' de ', ' de ')} days={r.days} /> });
-  deck.push({ id: 'bags', in: 'cut', color: '#14170f', dur: 6800, el: <BagWall bags={r.bags} flavors={flavors} /> });
+  deck.push({ id: 'bags', in: 'cut', color: '#121410', dur: 6400, el: <SpinBags bags={r.bags} /> });
   deck.push({ id: 'flavor', in: 'burst', color: '#fdeede', burst: '#ec4f8f', dur: 6400, el: <CreamFlavor flavor={top} bags={r.topFlavor.bags} share={r.topFlavor.share} orders={r.topFlavor.orders} /> });
   if (r.places.count) deck.push({ id: 'places', in: 'stripes', color: '#e08a1a', dur: 6400, el: <Places count={r.places.count} points={r.places.points} locations={locations} /> });
   if (r.topCustomers.length) deck.push({ id: 'customers', in: 'stripes', color: '#fb329c', dur: 6800, el: <Podium list={r.topCustomers} every={r.topCustomer?.every} /> });

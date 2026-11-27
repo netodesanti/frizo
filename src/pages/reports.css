@@ -165,15 +165,12 @@
 .rp .c-story .story { font-family: var(--rp-bric); font-size: 38px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
 .rp .c-story .after { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 56px); left: 26px; right: 26px; font-family: var(--rp-bric); font-size: 30px; font-weight: 800; color: #e3f0fa; }
 
-/* ── all time: wall of bags behind the total ── */
-.rp .c-wall { background: #14170f; padding: 0; }
-.rp .c-wall .wall { position: absolute; inset: -3% -7%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw 2cqw; align-content: center; transition: opacity .7s, filter .7s; }
-.rp .c-wall .wall > * { width: 100%; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
-.rp .c-wall .wall .noimg { font-size: 12cqw; }
-.rp .c-wall .wall.dim { opacity: .28; filter: blur(1.5px) saturate(.85); }
-.rp .c-wall .center { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
-.rp .c-wall .big { font-family: var(--rp-bric); font-weight: 800; font-size: min(150px, 34cqw); letter-spacing: -.04em; line-height: 1; margin: 6px 0; }
-.rp .c-wall .t { font-family: var(--rp-bric); font-weight: 700; font-size: min(34px, 8cqw); line-height: 1.05; }
+/* ── all time: orange slice turning behind the total ── */
+.rp .c-spin { background: #121410; color: #fff; justify-content: center; }
+.rp .c-spin .slicebox { position: absolute; left: 34cqw; top: 50%; width: 112cqw; height: 112cqw; margin-top: -62cqw; border-radius: 50%; box-shadow: 0 30px 70px rgba(0,0,0,.65); }
+.rp .c-spin .slice { display: block; width: 100%; max-width: none; height: 100%; border-radius: 50%; animation: rp-spin 28s linear infinite; }
+.rp .c-spin .big { font-family: var(--rp-bric); font-weight: 800; font-size: min(130px, 30cqw); letter-spacing: -.04em; line-height: 1; position: relative; z-index: 2; text-shadow: 0 4px 30px rgba(0,0,0,.45); }
+.rp .c-spin .t { font-family: var(--rp-bric); font-weight: 700; font-size: min(36px, 8.4cqw); line-height: 1.05; position: relative; z-index: 2; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
 
 /* ── all time: top flavor, cream + pink serif + the bag in the middle ── */
 .rp .c-cream { background: #fdeede; color: #ec4f8f; align-items: center; text-align: center; }
