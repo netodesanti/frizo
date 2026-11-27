@@ -165,7 +165,12 @@ export function allTimeReport({ orders, costs, locations = [], partners = [] }, 
   const badges = [];
   const c = club(ALL_CLUBS, s.bags);
   if (c) badges.push({ id: 'club', icon: '🏆', tone: 'gold', title: `Club de los ${c.toLocaleString('en-US')}`, text: `Pasaron las ${c.toLocaleString('en-US')} bolsas vendidas` });
-  if (locations.length) badges.push({ id: 'place', icon: '❄️', tone: 'pink', title: 'Sucursal propia', text: locations.length > 1 ? `${locations.length} puntos de venta` : 'Abrieron su primer punto de venta' });
+  // Points of sale are Frizo freezers kept at other businesses, not shops of their own.
+  if (locations.length) {
+    const one = locations.length === 1;
+    badges.push({ id: 'place', icon: '❄️', tone: 'pink', title: one ? 'Congelador afuera' : `${locations.length} congeladores afuera`,
+      text: one ? `Sus bolsas también se venden en ${locations[0].name || 'otro lugar'}` : 'Sus bolsas se venden en otros lugares' });
+  }
   if (run >= 3) badges.push({ id: 'streak', icon: '🔥', tone: 'lime', title: `Racha de ${run}`, text: `${run} meses seguidos con ventas` });
   if (loyal) badges.push({ id: 'loyal', icon: '🫶', tone: 'silver', title: 'Clientela fiel', text: `${loyal} cliente${loyal > 1 ? 's' : ''} pidi${loyal > 1 ? 'eron' : 'ó'} 5+ veces` });
 
@@ -173,6 +178,7 @@ export function allTimeReport({ orders, costs, locations = [], partners = [] }, 
     first: { date: first.date, customer: first.locationId ? null : first.customer }, days,
     bags: s.bags, orders: s.count, paid: s.paid, spent: s.spent, profit: s.profit,
     topFlavor: top, places: places(all), topCustomer, spentBy, badges,
+    topCustomers: customers.slice(0, 3).map(c => ({ name: c.name, orders: c.orders, bags: c.bags })),
     flavorsSold: flavors.length,
   };
 }

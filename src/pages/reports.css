@@ -158,27 +158,29 @@
 .rp .c-swoosh .lines { position: relative; z-index: 3; font-size: 78px; text-align: center; }
 .rp .c-swoosh svg.swoosh { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .rp .c-swoosh .sub { position: absolute; top: calc(env(safe-area-inset-top) + 88px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 800; font-size: 13px; letter-spacing: .06em; z-index: 4; background: var(--rp-ink); color: var(--rp-cream); padding: 8px 14px; border-radius: 20px; }
-.rp .c-swoosh .peek { position: absolute; bottom: -70px; width: 112px; z-index: 1; opacity: 0; }
+.rp .c-swoosh .peek { position: absolute; bottom: -18cqw; width: 42cqw; z-index: 1; opacity: 0; }
 
 /* ── all time: kinetic story ── */
 .rp .c-story { background: #1f3a52; color: #9cc4e4; justify-content: center; }
 .rp .c-story .story { font-family: var(--rp-bric); font-size: 38px; line-height: 1.08; letter-spacing: -.02em; font-weight: 700; }
 .rp .c-story .after { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 56px); left: 26px; right: 26px; font-family: var(--rp-bric); font-size: 30px; font-weight: 800; color: #e3f0fa; }
 
-/* ── all time: spinning orange slice ── */
-.rp .c-spin { background: #121410; justify-content: center; }
-.rp .c-spin .spinwrap { position: absolute; left: 110px; top: 150px; width: 420px; height: 420px; border-radius: 50%; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
-.rp .c-spin .spinwrap img { position: absolute; width: 814px; height: 814px; left: -203px; top: -203px; clip-path: circle(25.6% at 50.7% 50.6%); transform-origin: 50.7% 50.6%; animation: rp-spin 9s linear infinite; filter: saturate(1.15); }
-.rp .c-spin .big { font-family: var(--rp-bric); font-weight: 800; font-size: 110px; letter-spacing: -.04em; position: relative; z-index: 2; }
-.rp .c-spin .t { font-family: var(--rp-bric); font-weight: 700; font-size: 32px; line-height: 1.05; position: relative; z-index: 2; }
+/* ── all time: wall of bags behind the total ── */
+.rp .c-wall { background: #14170f; padding: 0; }
+.rp .c-wall .wall { position: absolute; inset: -3% -7%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw 2cqw; align-content: center; transition: opacity .7s, filter .7s; }
+.rp .c-wall .wall > * { width: 100%; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+.rp .c-wall .wall .noimg { font-size: 12cqw; }
+.rp .c-wall .wall.dim { opacity: .28; filter: blur(1.5px) saturate(.85); }
+.rp .c-wall .center { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; }
+.rp .c-wall .big { font-family: var(--rp-bric); font-weight: 800; font-size: min(150px, 34cqw); letter-spacing: -.04em; line-height: 1; margin: 6px 0; }
+.rp .c-wall .t { font-family: var(--rp-bric); font-weight: 700; font-size: min(34px, 8cqw); line-height: 1.05; }
 
 /* ── all time: top flavor, cream + pink serif + the bag in the middle ── */
 .rp .c-cream { background: #fdeede; color: #ec4f8f; align-items: center; text-align: center; }
 .rp .c-cream .serif { font-family: var(--rp-serif); font-weight: 800; letter-spacing: -.03em; line-height: .95; text-transform: uppercase; }
 .rp .c-cream .head { font-size: 42px; }
-.rp .c-cream .mid { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }
-.rp .c-cream .mid .halo { position: absolute; width: 270px; height: 270px; border-radius: 50%; background: #fbd3e3; transform: scale(0); }
-.rp .c-cream .mid > .bagimg, .rp .c-cream .mid > .noimg { position: relative; width: 210px; max-height: 100%; object-fit: contain; opacity: 0; }
+.rp .c-cream .mid { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 26px 0 12px; }
+.rp .c-cream .mid > .bagimg, .rp .c-cream .mid > .noimg { height: 100%; max-height: 118cqw; width: auto; filter: drop-shadow(0 30px 40px rgba(150,40,80,.28)); }
 .rp .c-cream .name { font-size: 34px; }
 .rp .c-cream .stats { margin-top: 8px; font-weight: 700; font-size: 15px; color: #d2457f; }
 
@@ -190,15 +192,17 @@
 .rp .dot { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff6e4; transform: scale(0); box-shadow: 0 0 10px rgba(255,246,228,.9); }
 .rp .dot.go { animation: rp-dotPop .5s cubic-bezier(.3,1.6,.5,1) both; }
 
-/* ── all time: top customer on orange bubbles ── */
-.rp .c-fan { background: #ffc24a; color: var(--rp-ink); align-items: center; text-align: center; }
-.rp .c-fan .shade { background: radial-gradient(70% 45% at 50% 52%, rgba(255,244,220,.82), rgba(255,244,220,.35) 70%, rgba(255,244,220,.15)); }
-.rp .avatarwrap { position: relative; width: 150px; height: 150px; margin: 64px 0 46px; }
-.rp .avatar { position: absolute; inset: 0; border-radius: 50%; background: var(--rp-green); color: var(--rp-lime); display: grid; place-items: center; font-family: var(--rp-bowl); font-size: 60px; z-index: 2; }
-.rp .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--rp-pink); animation: rp-ripple 2.2s ease-out infinite; }
-.rp .orbit { position: absolute; left: 50%; top: 50%; width: 54px; height: 76px; margin: -38px -27px; animation: rp-orbit 6s linear infinite; z-index: 3; }
-.rp .orbit > * { width: 100%; }
-.rp .orbit .noimg { font-size: 36px; }
+/* ── all time: podium of top customers ── */
+.rp .c-podium { background: var(--rp-pink); color: var(--rp-cream); }
+.rp .c-podium .ttl { font-size: min(50px, 11.5cqw); margin-top: 8px; }
+.rp .c-podium .sub { margin-top: 12px; font-weight: 800; font-size: 16px; }
+.rp .podium { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: 3cqw; margin: 18px -4px calc(-1 * (env(safe-area-inset-bottom) + 30px)); }
+.rp .pcol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.rp .pcol .who { text-align: center; margin-bottom: 10px; opacity: 0; }
+.rp .pcol .who b { display: block; font-family: var(--rp-bowl); font-weight: 400; font-size: min(22px, 5.4cqw); line-height: 1; overflow-wrap: anywhere; }
+.rp .pcol .who small { display: block; margin-top: 6px; font-size: 12px; font-weight: 700; opacity: .92; }
+.rp .pcol .block { border-radius: 18px 18px 0 0; display: flex; justify-content: center; padding-top: 12px; transform-origin: bottom; transform: scaleY(0); box-shadow: 0 -8px 24px rgba(120,0,60,.25); }
+.rp .pcol .rank { font-size: min(110px, 25cqw); color: var(--rp-ink); line-height: .9; }
 
 /* ── all time: money on orange pulp ── */
 .rp .c-pulp { background: #b8650a; color: var(--rp-cream); }
@@ -298,8 +302,6 @@
 @keyframes rp-floaty { 0%,100%{transform:translateY(0) rotate(-12deg)} 50%{transform:translateY(-12px) rotate(-9deg)} }
 @keyframes rp-throb { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
 @keyframes rp-stamp { 0%{opacity:0; transform:scale(2.6) rotate(-16deg)} 70%{opacity:1; transform:scale(.92) rotate(-8deg)} 100%{opacity:1; transform:scale(1) rotate(-8deg)} }
-@keyframes rp-ripple { from{transform:scale(.6); opacity:.9} to{transform:scale(2.4); opacity:0} }
-@keyframes rp-orbit { from{transform:rotate(0) translateX(122px) rotate(0)} to{transform:rotate(360deg) translateX(122px) rotate(-360deg)} }
 @keyframes rp-flip { 0%{opacity:0; transform:translateY(-60px) rotateY(100deg) scale(.6)} 100%{opacity:1; transform:none} }
 @keyframes rp-shine { from{transform:translateX(-140%) rotate(25deg)} to{transform:translateX(260%) rotate(25deg)} }
 @keyframes rp-dotPop { 0%{transform:scale(0)} 70%{transform:scale(1.6)} 100%{transform:scale(1)} }

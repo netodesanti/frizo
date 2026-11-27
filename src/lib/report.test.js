@@ -83,7 +83,9 @@ test('allTimeReport: first order, top customer and their rhythm', () => {
   assert.equal(r.topFlavor.orders, 3);
   assert.equal(r.topCustomer.orders, 3);
   assert.equal(r.topCustomer.every, 10);
-  assert.ok(r.badges.some(b => b.id === 'place'));
+  // Points of sale don't count as customers.
+  assert.deepEqual(r.topCustomers, [{ name: 'Marta', orders: 3, bags: 4 }]);
+  assert.equal(r.badges.find(b => b.id === 'place').title, 'Congelador afuera');
 });
 
 test('allTimeReport: distinct delivery places, by coordinates or address', () => {

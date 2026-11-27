@@ -398,7 +398,7 @@ function AllIntro({ since, peek }) {
     later(() => { w('d').style.color = ''; w('e').style.fontWeight = 800; w('e').style.color = 'var(--rp-pink)'; w('b').style.fontStyle = 'normal'; }, 2300);
     $$(root, '.peek').forEach((p, i) => later(() => { p.style.animation = 'rp-fanIn .7s cubic-bezier(.2,1.3,.4,1) both'; }, 2600 + i * 150));
   });
-  const spots = [{ left: 10, transform: 'rotate(-18deg)' }, { left: '50%', marginLeft: -56 }, { right: 10, transform: 'rotate(18deg)' }];
+  const spots = [{ left: '-5%', transform: 'rotate(-16deg)' }, { left: '50%', marginLeft: '-21cqw', bottom: '-10cqw' }, { right: '-5%', transform: 'rotate(16deg)' }];
   return (
     <section ref={ref} className="rp-card c-swoosh">
       <svg className="swoosh" viewBox="0 0 360 740" preserveAspectRatio="none"><path className="sw" d="M -60 420 C 60 520, 250 470, 260 300 C 270 150, 130 120, 150 260 C 170 420, 320 560, 440 470" fill="none" stroke="#2fbf4f" strokeWidth="54" strokeLinecap="round" /></svg>
@@ -439,37 +439,44 @@ function FirstOrder({ customer, date, days }) {
   );
 }
 
-function SpinBags({ bags }) {
+// A wall of bags pops in to fill the screen, then dims behind the total.
+function BagWall({ bags, flavors }) {
+  const cells = useMemo(() => {
+    let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    return Array.from({ length: 40 }, (_, i) => ({ f: flavors[i % flavors.length], rot: (r() - 0.5) * 26, delay: Math.round(r() * 1600) }));
+  }, [flavors]);
   const ref = useFx((root, later) => {
-    const b = (n) => $(root, `[data-b="${n}"]`);
-    later(() => b(1).classList.remove('hide'), 150);
-    odometer($(root, '.odoBags'), bags.toLocaleString('en-US'), 300);
-    [2, 3, 4].forEach((n, i) => later(() => b(n).classList.remove('hide'), 900 + i * 250));
-    later(() => [1, 3, 4].forEach(n => { b(n).style.opacity = 0; }), 3800);
+    $$(root, '.wall > *').forEach((el, i) => el.animate(
+      [{ opacity: 0, transform: `scale(.3) rotate(${cells[i].rot - 40}deg)` }, { opacity: 1, transform: `scale(1) rotate(${cells[i].rot}deg)` }],
+      { duration: 420, delay: cells[i].delay, easing: 'cubic-bezier(.3,1.5,.5,1)', fill: 'both' },
+    ));
+    later(() => $(root, '.wall').classList.add('dim'), 2100);
+    later(() => odometer($(root, '.odoBags'), bags.toLocaleString('en-US')), 2200);
   });
   return (
-    <section ref={ref} className="rp-card c-spin">
-      <div className="spinwrap"><img src={`${A}/orange-slice.jpg`} alt="" /></div>
-      <div className="ast" style={{ width: 46, height: 46, left: 22, top: '34%' }}>{AST}</div>
-      <div className="ast" style={{ width: 120, height: 120, right: -30, bottom: -30 }}>{AST}</div>
-      <div className="t"><span className="w hide" data-b="1">Vendieron</span></div>
-      <div className="big"><span className="odoBags" /></div>
-      <div className="t"><span className="w hide" data-b="2">bolsas</span> <span className="w hide" data-b="3">desde que</span><br /><span className="w hide" data-b="4">empezaron.</span></div>
+    <section ref={ref} className="rp-card c-wall">
+      <div className="wall">{cells.map((c, i) => <Bag key={i} flavor={c.f} />)}</div>
+      <div className="center">
+        <div>
+          <div className="t in" style={{ animationDelay: '2.2s' }}>Vendieron</div>
+          <div className="big"><span className="odoBags" /></div>
+          <div className="t in" style={{ animationDelay: '2.6s' }}>bolsas desde<br />que empezaron.</div>
+        </div>
+      </div>
     </section>
   );
 }
 
 function CreamFlavor({ flavor, bags, share, orders }) {
   const ref = useFx((root, later) => {
-    $(root, '.halo').animate([{ transform: 'scale(0)' }, { transform: 'scale(1.08)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 700, delay: 300, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
-    const bag = $(root, '.mid > :not(.halo)');
-    later(() => { bag.animate([{ opacity: 0, transform: 'translateY(80px) rotate(-14deg) scale(.7)' }, { opacity: 1, transform: 'translateY(-8px) rotate(3deg) scale(1.04)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' }); }, 600);
-    later(() => bag.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: 'translateY(-10px) rotate(2deg)' }], { duration: 2200, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }), 1500);
+    const bag = $(root, '.mid > *');
+    bag.animate([{ opacity: 0, transform: 'translateY(120px) rotate(-30deg) scale(.6)' }, { opacity: 1, transform: 'translateY(-10px) rotate(-4deg) scale(1.04)', offset: 0.7 }, { opacity: 1, transform: 'rotate(-8deg)' }], { duration: 900, delay: 400, easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'both' });
+    later(() => bag.animate([{ transform: 'translateY(0) rotate(-8deg)' }, { transform: 'translateY(-12px) rotate(-5deg)' }], { duration: 2400, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }), 1300);
   });
   return (
     <section ref={ref} className="rp-card c-cream">
       <div className="serif head in">El sabor<br />de la historia</div>
-      <div className="mid"><div className="halo" /><Bag flavor={flavor} /></div>
+      <div className="mid"><Bag flavor={flavor} /></div>
       <div className="serif name in" style={{ animationDelay: '1.3s' }}>{flavor?.name}</div>
       <div className="stats in" style={{ animationDelay: '1.5s' }}>{bags.toLocaleString('en-US')} bolsas · {share}% de todo · en {orders} pedidos</div>
     </section>
@@ -506,23 +513,35 @@ function Places({ count, points, locations }) {
   );
 }
 
-function TopCustomer({ c, orbit }) {
-  const ref = useFx(() => {});
+// Top three customers on a podium: blocks rise 3rd, 2nd, then 1st.
+const shortName = (n) => { const w = n.trim().split(/\s+/); return w.length > 1 ? `${w[0]} ${w[1][0]}.` : w[0]; };
+function Podium({ list, every }) {
+  const cols = [
+    { c: list[1], rank: 2, h: 58, bg: 'var(--rp-cream)', at: 1000 },
+    { c: list[0], rank: 1, h: 78, bg: 'var(--rp-lime)', at: 1500 },
+    { c: list[2], rank: 3, h: 42, bg: '#f39a1e', at: 600 },
+  ].filter(x => x.c);
+  const ref = useFx((root, later, { burst }) => {
+    $$(root, '.pcol').forEach((col) => {
+      const at = Number(col.dataset.at);
+      col.querySelector('.block').animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1.04)', offset: 0.75 }, { transform: 'scaleY(1)' }], { duration: 650, delay: at, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'both' });
+      col.querySelector('.who').animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: at + 450, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'both' });
+      if (col.dataset.rank === '1') later(() => { shake(root, 6); burst(); }, at + 600);
+    });
+  });
   return (
-    <section ref={ref} className="rp-card c-fan">
-      <img className="photo" src={`${A}/orangebubbles.jpg`} alt="" />
-      <div className="shade" />
-      <div className="eyebrow in lift" style={{ color: 'var(--rp-pink)' }}>Su cliente más fiel</div>
-      <div className="avatarwrap lift">
-        <div className="ring" /><div className="ring" style={{ animationDelay: '.7s' }} /><div className="ring" style={{ animationDelay: '1.4s' }} />
-        <div className="avatar">{c.name.charAt(0).toUpperCase()}</div>
-        {orbit.slice(0, 3).map((f, i) => <div key={f.id} className="orbit" style={{ animationDelay: `${-i * 2}s` }}><Bag flavor={f} /></div>)}
+    <section ref={ref} className="rp-card c-podium">
+      <div className="eyebrow in">Su clientela más fiel</div>
+      <div className="bowl ttl in" style={{ animationDelay: '.15s' }}>Los que más<br />piden Frizo</div>
+      {every && <p className="sub in" style={{ animationDelay: '.3s' }}>{list[0].name.trim().split(/\s+/)[0]} pide cada {every} días 🫡</p>}
+      <div className="podium">
+        {cols.map(({ c, rank, h, bg, at }) => (
+          <div key={rank} className="pcol" data-rank={rank} data-at={at}>
+            <div className="who"><b>{shortName(c.name)}</b><small>{c.orders} pedidos · {c.bags} bolsas</small></div>
+            <div className="block" style={{ height: `${h}%`, background: bg }}><span className="rank bc">{rank}</span></div>
+          </div>
+        ))}
       </div>
-      <div className="bowl in lift" style={{ fontSize: 42, animationDelay: '.4s' }}>{c.name}</div>
-      <p className="in lift" style={{ fontWeight: 700, fontSize: 17, marginTop: 10, animationDelay: '.7s' }}>
-        {c.orders} pedidos · {c.bags} bolsas<br />
-        {c.every ? `Pide cada ${c.every} días desde ${monthName(c.since.slice(0, 7)).toLowerCase()} 🫡` : `Cliente desde ${monthName(c.since.slice(0, 7)).toLowerCase()}`}
-      </p>
     </section>
   );
 }
@@ -673,10 +692,10 @@ function allDeck(store, actions) {
 
   const deck = [{ id: 'intro', color: '#c6f24e', dur: 5200, el: <AllIntro since={firstDate.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })} peek={flavors} /> }];
   if (r.first.customer) deck.push({ id: 'first', in: 'pixel', color: '#1f3a52', dur: 7200, el: <FirstOrder customer={r.first.customer} date={firstDate.toLocaleDateString('es', { day: 'numeric', month: 'long' }).replace(' de ', ' de ')} days={r.days} /> });
-  deck.push({ id: 'bags', in: 'cut', color: '#121410', dur: 6400, el: <SpinBags bags={r.bags} /> });
+  deck.push({ id: 'bags', in: 'cut', color: '#14170f', dur: 6800, el: <BagWall bags={r.bags} flavors={flavors} /> });
   deck.push({ id: 'flavor', in: 'burst', color: '#fdeede', burst: '#ec4f8f', dur: 6400, el: <CreamFlavor flavor={top} bags={r.topFlavor.bags} share={r.topFlavor.share} orders={r.topFlavor.orders} /> });
   if (r.places.count) deck.push({ id: 'places', in: 'stripes', color: '#e08a1a', dur: 6400, el: <Places count={r.places.count} points={r.places.points} locations={locations} /> });
-  if (r.topCustomer) deck.push({ id: 'customer', in: 'cut', color: '#ffc24a', dur: 5800, el: <TopCustomer c={r.topCustomer} orbit={byTop} /> });
+  if (r.topCustomers.length) deck.push({ id: 'customers', in: 'stripes', color: '#fb329c', dur: 6800, el: <Podium list={r.topCustomers} every={r.topCustomer?.every} /> });
   deck.push({ id: 'money', in: 'pixel', color: '#b8650a', dur: 7000, el: <MoneyPulp paid={r.paid} spent={r.spent} profit={r.profit} /> });
   if (r.spentBy.length === 2) deck.push({ id: 'partners', in: 'cut', color: '#14170f', dur: 6000, el: <Partners a={r.spentBy[0]} b={r.spentBy[1]} meId={meId} bags={byTop.slice(1).concat(byTop)} /> });
   const words = [partners.length ? `${partners.length} SOCIO${partners.length > 1 ? 'S' : ''}` : 'UNA IDEA', `${r.flavorsSold} SABOR${r.flavorsSold > 1 ? 'ES' : ''}`, r.orders.toLocaleString('en-US'), 'PEDIDOS', 'CERO', 'EXCUSAS'];
@@ -828,7 +847,7 @@ export function ReportPlayer({ kind, month }) {
     };
     window.addEventListener('keydown', onKey);
     // Warm up the photos so they're there when their card comes in.
-    ['greenbubbles', 'redbubbles', 'mango', 'orangebubbles', 'orangepulp', 'strawberry'].forEach(n => { new Image().src = `${A}/${n}.jpg`; });
+    ['greenbubbles', 'redbubbles', 'mango', 'orangepulp', 'strawberry'].forEach(n => { new Image().src = `${A}/${n}.jpg`; });
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', onKey); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
