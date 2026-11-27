@@ -13,3 +13,6 @@ dist
 # Design mockups and browser-test scratch
 .superpowers/
 .playwright-mcp/
+
+# Personal Claude Code settings
+.claude/settings.local.json

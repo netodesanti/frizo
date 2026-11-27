@@ -884,9 +884,9 @@ export function ReportsPage() {
             <button type="button" aria-label="Mes siguiente" disabled={i === 0} onClick={() => setI(i - 1)}><ChevronRight className="size-5" /></button>
           </div>
           <div className="echo-mini">
-            <Marquee text={M} size={46} opacity={0.45} rev speed={18} />
-            <div style={{ fontSize: 92, lineHeight: 0.86, textAlign: 'center' }}>{M.slice(0, 3)}</div>
-            <Marquee text={M} size={46} opacity={0.45} speed={18} />
+            <Marquee text={M} size={56} opacity={0.45} rev speed={18} />
+            <div style={{ fontSize: 112, lineHeight: 0.86, textAlign: 'center' }}>{M.slice(0, 3)}</div>
+            <Marquee text={M} size={56} opacity={0.45} speed={18} />
           </div>
           <div className="lbl"><small>Reporte del mes</small><b>{name}</b>{isNew && <span className="new">NUEVO</span>}</div>
         </div>
@@ -897,7 +897,7 @@ export function ReportsPage() {
             {first && <span className="since">Desde el {new Date(first).toLocaleDateString('es', { day: 'numeric', month: 'long' })}</span>}
           </div>
           <div className="bags3">
-            {flavors.slice(0, 3).map((f, j) => <Bag key={f.id} flavor={f} style={[{ left: 0, transform: 'rotate(-16deg)' }, { left: 56, bottom: 14, transform: 'rotate(-2deg)' }, { left: 112, transform: 'rotate(14deg)' }][j]} />)}
+            {flavors.slice(0, 3).map((f, j) => <Bag key={f.id} flavor={f} style={[{ left: 0, transform: 'rotate(-16deg)' }, { left: 63, bottom: 16, transform: 'rotate(-2deg)' }, { left: 126, transform: 'rotate(14deg)' }][j]} />)}
           </div>
         </button>
       </div>

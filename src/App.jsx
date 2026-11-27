@@ -54,7 +54,8 @@ function Screens({ route }) {
 function Shell() {
   const route = useRoute();
   const { loading, stock } = useStore();
-  const tab = route.split('/')[0];
+  // Reportes opens from Inicio, so Inicio stays lit while it's open.
+  const tab = route.startsWith('reports') ? 'dashboard' : route.split('/')[0];
 
   if (loading) {
     return <Splash />;
