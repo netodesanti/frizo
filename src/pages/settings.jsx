@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
-import { Archive, ArrowLeftRight, Calculator, LogOut, MapPin, Pencil, Plus, Users } from 'lucide-react';
+import { Archive, ArrowLeftRight, Bell, Calculator, LogOut, MapPin, Pencil, Plus, Send, Users } from 'lucide-react';
 import { auth, signedInEmail } from '@/firebase';
 import { useStore } from '@/lib/store';
-import { COMPANY, newId, partnerBalances, summarize, sumBy, consumed, categoryOf, myPartnerId, isLocationSale, movementOf } from '@/lib/data';
+import { COMPANY, newId, partnerBalances, summarize, sumBy, consumed, categoryOf, myPartnerId, isLocationSale, movementOf, lowStockAt } from '@/lib/data';
+import { pushBlocker, isSubscribed, subscribe, unsubscribe, sendTest } from '@/lib/push';
 import { money, formatDay, formatRange } from '@/lib/format';
 import { navigate, goBack } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import {
   Screen, Section, Stack, Card, ListItem, Chips, TextField, Button, IconButton, Avatar, FlavorTile, EmptyState, Sheet, useSticky,
+  Stepper, Toggle,
 } from '@/components/kit';
 import { PlacesAutocomplete } from '@/components/places-autocomplete';
 import { OrderCard, OrderSheet } from '@/components/orders';
@@ -34,6 +36,8 @@ export function SettingsPage() {
       <Stack>
         <ListItem icon={Users} tone="sky" title="Socios" chevron onClick={() => navigate('settings/partners')}
           subtitle={partners.length ? partners.map(p => p.name).join(', ') : 'Quién paga los gastos'} />
+        <ListItem icon={Bell} tone="butter" title="Avisos de stock" chevron onClick={() => navigate('settings/alerts')}
+          subtitle={`Resumen diario · ${lowStockAt(settings)} bolsas o menos`} />
         <ListItem icon={MapPin} tone="blush" title="Direcciones de ruta" chevron onClick={() => navigate('settings/addresses')}
           subtitle={settings.factoryAddress || 'Configurá la fábrica'} />
         <ListItem icon={Archive} tone="lilac" title="Historial" chevron onClick={() => navigate('settings/history')}
@@ -159,6 +163,65 @@ export function AddressesPage() {
         value={ret.address} onSelect={(address, lat, lng) => setRet({ address, lat, lng })}
         onClear={() => setRet({ address: '', lat: null, lng: null })} />
       <Button onClick={save}>Guardar direcciones</Button>
+    </Screen>
+  );
+}
+
+// ─── Avisos de stock ────────────────────────────────────────────────────────
+// Signs this phone up for the daily summary sent by functions/index.js, and sets
+// how few bags count as "poco stock" (also used on Resumen and Productos).
+export function StockAlertsPage() {
+  const { settings, saveSettings } = useStore();
+  const lowAt = lowStockAt(settings);
+  const [on, setOn] = useState(null); // null while checking this phone
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const blocker = pushBlocker();
+
+  useEffect(() => { isSubscribed().then(setOn, () => setOn(false)); }, []);
+
+  const run = async (fn) => {
+    setBusy(true);
+    setNote('');
+    try { await fn(); } catch (err) { setNote(err.message); } finally { setBusy(false); }
+  };
+  const toggle = (v) => run(async () => { await (v ? subscribe() : unsubscribe()); setOn(v); });
+  const test = () => run(async () => {
+    const { phones, sent } = await sendTest();
+    setNote(sent ? `Listo, revisá las notificaciones${sent > 1 ? ` (${sent} teléfonos)` : ''}.`
+      : phones ? 'No se pudo enviar. Apagá y prendé los avisos y probá de nuevo.'
+      : 'No hay teléfonos con avisos para tu usuario.');
+  });
+
+  return (
+    <Screen title="Avisos de stock" back={back}>
+      <p className="px-1 text-[14px] text-muted-foreground">
+        Todos los días a las 8:00 llega un resumen con los sabores que tienen pocas bolsas, en el stock general y en cada punto de venta. Si nada está bajo, no llega nada.
+      </p>
+      <Stack>
+        <Card className="flex items-center gap-3 px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-semibold">Avisos en este teléfono</div>
+            <div className="mt-0.5 text-[13px] text-muted-foreground">
+              {blocker || 'Cada socio los activa en su propio teléfono.'}
+            </div>
+          </div>
+          {!blocker && on !== null && (
+            <div className={cn(busy && 'pointer-events-none opacity-50')}><Toggle checked={on} onChange={toggle} /></div>
+          )}
+        </Card>
+        <Card className="flex items-center gap-3 px-4 py-3.5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[16px] font-semibold">Poco stock</div>
+            <div className="mt-0.5 text-[13px] text-muted-foreground">
+              Avisar cuando un sabor tenga {lowAt} {lowAt === 1 ? 'bolsa' : 'bolsas'} o menos
+            </div>
+          </div>
+          <Stepper value={lowAt} label="Bolsas" onChange={v => saveSettings({ lowStockAt: v })} />
+        </Card>
+      </Stack>
+      {on && <Button variant="secondary" disabled={busy} onClick={test}><Send /> Enviar el resumen ahora</Button>}
+      {note && <p className="px-1 text-center text-[14px] text-muted-foreground">{note}</p>}
     </Screen>
   );
 }

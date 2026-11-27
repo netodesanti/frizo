@@ -31,8 +31,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // iOS reads the launch images itself when the app is added to the home screen.
-        globIgnores: ['splash/**'],
+        globIgnores: ['splash/**', 'reports/**'],
         navigateFallback: '/index.html',
+        // Shows the daily low-stock notification (functions/index.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

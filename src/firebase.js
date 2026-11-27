@@ -12,7 +12,7 @@ const firebaseConfig = {
   appId: "1:523939130689:web:50a7e62a4b088fe09305c0"
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 
 // Email and password only, so the Google popup/redirect sign-in code is left out.
 export const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });

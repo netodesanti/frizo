@@ -6,3 +6,10 @@ dist
 
 # Firebase emulators
 *-debug.log
+
+# Local copy of the push key for the functions emulator
+.secret.local
+
+# Design mockups and browser-test scratch
+.superpowers/
+.playwright-mcp/

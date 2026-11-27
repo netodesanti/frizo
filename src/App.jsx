@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useStore, StoreProvider } from '@/lib/store';
 import { useRoute } from '@/lib/nav';
 import { sumQty } from '@/lib/data';
@@ -13,8 +14,12 @@ import { CostsPage } from '@/pages/costs';
 import { ProductsPage, ProductPage } from '@/pages/products';
 import { LocationPage, InventoryHistoryPage } from '@/pages/locations';
 import { RecipesPage, RecipePage, IngredientsPage } from '@/pages/recipes';
-import { SettingsPage, PartnersPage, AddressesPage, RecalcPage, HistoryPage, PeriodPage } from '@/pages/settings';
+import { SettingsPage, PartnersPage, AddressesPage, RecalcPage, HistoryPage, PeriodPage, StockAlertsPage } from '@/pages/settings';
 import { Splash } from '@/components/splash';
+
+// The reports carry their own fonts, photos and video, so they load only when opened.
+const ReportsPage = lazy(() => import('@/pages/reports').then(m => ({ default: m.ReportsPage })));
+const ReportPlayer = lazy(() => import('@/pages/reports').then(m => ({ default: m.ReportPlayer })));
 
 function Screens({ route }) {
   const [tab, sub, id] = route.split('/');
@@ -25,6 +30,10 @@ function Screens({ route }) {
       if (sub === 'routes') return <RoutesPage />;
       return <OrdersPage />;
     case 'costs': return <CostsPage sub={sub} />;
+    case 'reports':
+      if (sub === 'all') return <ReportPlayer kind="all" />;
+      if (sub === 'month' && id) return <ReportPlayer kind="month" month={id} />;
+      return <ReportsPage />;
     case 'products':
       if (sub === 'locations' && id) return <LocationPage id={id} />;
       if (sub === 'history') return <InventoryHistoryPage />;
@@ -34,6 +43,7 @@ function Screens({ route }) {
     case 'settings':
       if (sub === 'partners') return <PartnersPage />;
       if (sub === 'addresses') return <AddressesPage />;
+      if (sub === 'alerts') return <StockAlertsPage />;
       if (sub === 'inventory') return <RecalcPage />;
       if (sub === 'history') return id ? <PeriodPage id={id} /> : <HistoryPage />;
       return <SettingsPage />;
@@ -56,7 +66,7 @@ function Shell() {
         <AppSidebar tab={tab} route={route} totalStock={sumQty(stock)} />
       </div>
       <div className="min-w-0 flex-1 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:pb-12">
-        <Screens route={route} />
+        <Suspense fallback={null}><Screens route={route} /></Suspense>
       </div>
       <TabBar tab={tab} />
       <PullToRefresh />

@@ -8,7 +8,7 @@ import { money } from '@/lib/format';
 import { navigate, goBack } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { LocationsSection } from '@/pages/locations';
-import { sumQty } from '@/lib/data';
+import { sumQty, lowStockAt } from '@/lib/data';
 import {
   Screen, Section, Stack, Card, ListItem, TextField, Stepper, Toggle, FlavorTile, Tag, IconButton, Button, Sheet,
 } from '@/components/kit';
@@ -36,7 +36,8 @@ function StockCount({ value, onCommit }) {
 }
 
 export function ProductsPage() {
-  const { products, flavors, stock, setStockCount, bumpStockCount } = useStore();
+  const { products, flavors, stock, settings, setStockCount, bumpStockCount } = useStore();
+  const lowAt = lowStockAt(settings);
   const [publish, setPublish] = useState('');
   const [producing, setProducing] = useState(false);
   const list = products || [];
@@ -66,7 +67,7 @@ export function ProductsPage() {
               <Card key={f.id} className="flex flex-col p-4" style={{ background: `linear-gradient(180deg, ${f.color}1c, #fff 70%)` }}>
                 <div className="flex items-start justify-between">
                   <FlavorTile flavor={f} size={48} />
-                  {n <= 3 && <Tag tone="blush">{n <= 0 ? 'Agotado' : 'Poco'}</Tag>}
+                  {n <= lowAt && <Tag tone="blush">{n <= 0 ? 'Agotado' : 'Poco'}</Tag>}
                 </div>
                 <div className="mt-3 truncate text-[14px] font-semibold">{f.name}</div>
                 <StockCount value={n} onCommit={v => setStockCount(f.id, v)} />

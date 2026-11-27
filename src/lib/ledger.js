@@ -3,6 +3,12 @@
 
 export const DEFAULT_PRICE = 1600;
 
+// A flavor with this many bags or fewer shows as "Poco stock" and goes in the
+// daily notification. Changeable in Ajustes → Avisos de stock; keep the default
+// in sync with functions/low-stock.js.
+export const LOW_STOCK_AT = 3;
+export const lowStockAt = (settings) => settings?.lowStockAt ?? LOW_STOCK_AT;
+
 const round2 = (n) => Math.round(n * 100) / 100;
 
 export const sumBy = (list, fn) => list.reduce((s, x) => s + (Number(fn(x)) || 0), 0);

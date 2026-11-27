@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, HandCoins, PlusCircle, ShoppingBag, Truck, Wallet } from 'lucide-react';
+import { ChevronDown, HandCoins, PlusCircle, ShoppingBag, Sparkles, Truck, Wallet } from 'lucide-react';
 import { useStore } from '@/lib/store';
-import { summarize, partnerBalances, myPartnerId, orderTotal, owedOf, sumBy } from '@/lib/data';
+import { summarize, partnerBalances, myPartnerId, orderTotal, owedOf, sumBy, lowStockAt } from '@/lib/data';
 import { money } from '@/lib/format';
 import { navigate } from '@/lib/nav';
 import { cn } from '@/lib/utils';
@@ -82,7 +82,8 @@ function CountTile({ value, format = (v) => Math.round(v), ...props }) {
 }
 
 export function DashboardPage() {
-  const { orders, costs, transfers, partners, stock, flavors, locations } = useStore();
+  const { orders, costs, transfers, partners, stock, flavors, locations, settings } = useStore();
+  const lowAt = lowStockAt(settings);
   const [range, setRange] = useState('month');
   const [queue, setQueue] = useState('pendiente');
   const [selected, setSelected] = useState(null);
@@ -125,6 +126,7 @@ export function DashboardPage() {
       </div>
 
       <ListItem icon={Wallet} tone="peach" title="¿Gastaste algo?" subtitle="Registrá un gasto en segundos" chevron onClick={() => navigate('costs/new')} />
+      <ListItem icon={Sparkles} tone="lilac" title="Reportes" subtitle="Su mes y todo desde el día uno, en historias" chevron onClick={() => navigate('reports')} />
 
       <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2 md:gap-6">
         <Section title="Por entregar" action={<LinkButton onClick={() => navigate('orders')}>Ver todos</LinkButton>}>
@@ -147,7 +149,7 @@ export function DashboardPage() {
                     <FlavorTile flavor={f} size={48} />
                     <div className="mt-3 truncate text-[14px] font-semibold">{f.name}</div>
                     <div className={cn('font-display text-[30px] font-bold leading-tight tabular-nums', n <= 0 && 'text-destructive')}>{n}</div>
-                    {n <= 3 ? <Tag tone="blush">{n <= 0 ? 'Agotado' : 'Poco stock'}</Tag> : <span className="text-[12px] text-muted-foreground">bolsas</span>}
+                    {n <= lowAt ? <Tag tone="blush">{n <= 0 ? 'Agotado' : 'Poco stock'}</Tag> : <span className="text-[12px] text-muted-foreground">bolsas</span>}
                   </Card>
                 );
               })}
