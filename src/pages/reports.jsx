@@ -204,21 +204,22 @@ function FlavorBang({ flavor, bags, share }) {
 function BestWeek({ weeks, best, monthShort }) {
   const max = Math.max(...weeks.map(w => w.bags), 1);
   const ref = useFx((root) => {
-    $$(root, '.colm b').forEach((b, i) => { b.style.transitionDelay = `${500 + i * 120}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = 'scaleY(1)'; })); });
-    $(root, '.ghost').animate([{ transform: 'translateY(120px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1200, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'both' });
+    $$(root, '.colm b').forEach((b, i) => { b.style.transitionDelay = `${700 + i * 120}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { b.style.transform = 'scaleY(1)'; })); });
+    odometer($(root, '.odoWeek'), best.bags.toLocaleString('en-US'), 350);
   });
   return (
     <section ref={ref} className="rp-card c-week">
-      <div className="ghost">{best.bags}</div>
       <div className="eyebrow in" style={{ opacity: 0.8 }}>{best.from} – {best.to} de {monthShort}</div>
       <div className="head bc in" style={{ animationDelay: '.15s' }}>Semana<br />estrella</div>
+      <div className="sold in" style={{ animationDelay: '.3s' }}><span className="n bc"><span className="odoWeek" /></span> bolsas vendidas<br />esa semana 🔥</div>
       <div className="chart">
         {weeks.map(w => (
           <div key={w.from} className={`colm${w === best ? ' best' : ''}`}>
-            <em>{w.bags}</em><b style={{ height: `${Math.max(4, (w.bags / max) * 78)}%` }} /><span>{w.from === w.to ? w.from : `${w.from}–${w.to}`}</span>
+            <em>{w.bags}</em><b style={{ height: `${Math.max(4, (w.bags / max) * 78)}%` }} /><span>{w.from}–{w.to}</span>
           </div>
         ))}
       </div>
+      <div className="caption in" style={{ animationDelay: '1.4s' }}>Bolsas vendidas por semana</div>
     </section>
   );
 }

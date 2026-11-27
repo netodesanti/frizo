@@ -39,11 +39,15 @@ test('monthReport: totals, change vs last month and the top flavor', () => {
   assert.ok(r.record);
 });
 
-test('monthReport: weeks run Monday to Sunday inside the month', () => {
-  // November 2026 starts on a Sunday.
-  const r = monthReport({ orders: [order(at(2026, 11, 3), { verde: 7 })], costs: [] }, '2026-11');
-  assert.deepEqual(r.weeks.map(w => [w.from, w.to]), [[1, 1], [2, 8], [9, 15], [16, 22], [23, 29], [30, 30]]);
-  assert.deepEqual([r.bestWeek.from, r.bestWeek.bags], [2, 7]);
+test('monthReport: weeks run Monday to Sunday, with short ends joined to the next week', () => {
+  // November 2026 starts on a Sunday and ends on a Monday.
+  const r = monthReport({ orders: [order(at(2026, 11, 1), { verde: 2 }), order(at(2026, 11, 3), { verde: 7 }), order(at(2026, 11, 30), { boost: 1 })], costs: [] }, '2026-11');
+  assert.deepEqual(r.weeks.map(w => [w.from, w.to]), [[1, 8], [9, 15], [16, 22], [23, 30]]);
+  assert.deepEqual([r.bestWeek.from, r.bestWeek.to, r.bestWeek.bags], [1, 8, 9]);
+  assert.equal(r.weeks.at(-1).bags, 1);
+  // February 2027 starts on a Monday: four full weeks, nothing to join.
+  const f = monthReport({ orders: [], costs: [] }, '2027-02');
+  assert.deepEqual(f.weeks.map(w => [w.from, w.to]), [[1, 7], [8, 14], [15, 21], [22, 28]]);
 });
 
 test('monthReport: the point of sale with the most bags, with what it paid and owes', () => {

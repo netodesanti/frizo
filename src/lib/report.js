@@ -76,6 +76,10 @@ export function monthReport({ orders, costs, locations = [] }, key) {
     weeks.push({ from: d, to, bags: 0 });
     d = to + 1;
   }
+  // A stub of 1-3 days at either end of the month joins the week next to it.
+  const days = (w) => w.to - w.from + 1;
+  if (weeks.length > 1 && days(weeks[0]) < 4) { weeks[1].from = weeks[0].from; weeks.shift(); }
+  if (weeks.length > 1 && days(weeks.at(-1)) < 4) { weeks.at(-2).to = weeks.at(-1).to; weeks.pop(); }
   for (const o of inMonth) {
     const day = new Date(o.date).getDate();
     const w = weeks.find(x => day >= x.from && day <= x.to);

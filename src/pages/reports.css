@@ -94,8 +94,10 @@
 
 /* ── month: best week, blue ── */
 .rp .c-week { background: #1b3fd0; color: #a9c6ff; }
-.rp .c-week .ghost { position: absolute; right: -30px; bottom: 120px; font-family: var(--rp-bc); font-weight: 800; font-size: 340px; line-height: .8; color: transparent; -webkit-text-stroke: 2px rgba(169,198,255,.45); }
 .rp .c-week .head { font-size: 74px; }
+.rp .c-week .sold { margin-top: 14px; font-weight: 700; font-size: 17px; line-height: 1.25; color: #dfe9ff; }
+.rp .c-week .sold .n { font-size: 44px; color: #fff; vertical-align: -4px; margin-right: 4px; }
+.rp .c-week .caption { margin-top: 10px; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
 .rp .c-week .chart { flex: 1; display: flex; align-items: flex-end; gap: 10px; padding-top: 20px; position: relative; z-index: 2; }
 .rp .c-week .colm { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
 .rp .c-week .colm b { width: 100%; border-radius: 8px; background: rgba(169,198,255,.35); transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.9,.2,1); }
