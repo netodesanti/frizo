@@ -124,9 +124,12 @@ const lighten = (hex, t) => {
   return `rgb(${c.join(',')})`;
 };
 
-// The product photo of a flavor's bag (Productos), or its emoji when there's none.
+// Color-graded, tightly cropped bag shots made for the reports. Other flavors use
+// their product photo from Productos, or their emoji when there's none.
+const GRADED_BAGS = { verde: 'bag-verde', antioxidante: 'bag-antiox', boost: 'bag-boost' };
 function Bag({ flavor, className = '', style }) {
-  if (flavor?.image) return <img src={flavor.image} alt="" className={`bagimg ${className}`} style={style} />;
+  const src = GRADED_BAGS[flavor?.id] ? `${A}/${GRADED_BAGS[flavor.id]}.webp` : flavor?.image;
+  if (src) return <img src={src} alt="" className={`bagimg ${className}`} style={style} />;
   return <div className={`noimg ${className}`} style={style}>{flavor?.emoji || '🥤'}</div>;
 }
 
